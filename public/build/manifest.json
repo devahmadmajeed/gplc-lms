@@ -1,0 +1,36 @@
+{
+  "node_modules/flatpickr/dist/esm/index.js": {
+    "file": "assets/esm-C9xzwTW6.js",
+    "name": "esm",
+    "src": "node_modules/flatpickr/dist/esm/index.js",
+    "isDynamicEntry": true
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-Dg_QDhAo.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/alpine/register-heavy.js": {
+    "file": "assets/register-heavy-lKCPDYg0.js",
+    "name": "register-heavy",
+    "src": "resources/js/alpine/register-heavy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BddOcqpH.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/flatpickr/dist/esm/index.js",
+      "resources/js/alpine/register-heavy.js"
+    ]
+  }
+}

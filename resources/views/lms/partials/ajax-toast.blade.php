@@ -1,0 +1,1 @@
+<div id="lms-ajax-toast" class="pointer-events-none fixed bottom-6 right-6 z-[100] hidden max-w-sm rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-ink shadow-lg" role="status" aria-live="polite"></div>

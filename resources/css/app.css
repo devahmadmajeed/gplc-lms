@@ -1,0 +1,2372 @@
+@import 'tailwindcss';
+@import 'flatpickr/dist/flatpickr.min.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* White-first LMS theme */
+@theme {
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+    --color-page: #f4f6f9;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f8fafc;
+    --color-ink: #0f172a;
+    --color-ink-muted: #475569;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+    --color-accent: #2563eb;
+    --color-accent-hover: #1d4ed8;
+    --color-accent-soft: #eff6ff;
+    --color-success: #059669;
+    --color-warning: #d97706;
+    --radius-card: 1rem;
+}
+
+@layer base {
+    /* Prevent heroicons / UI SVGs from expanding when utility classes fail to load. */
+    svg[aria-hidden='true'] {
+        flex-shrink: 0;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    body {
+        @apply bg-page text-ink antialiased font-sans text-sm;
+        line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+    }
+
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    ::selection {
+        background-color: var(--color-accent);
+        color: #ffffff;
+    }
+
+    ::-moz-selection {
+        background-color: var(--color-accent);
+        color: #ffffff;
+    }
+}
+
+@layer utilities {
+    .shadow-card {
+        box-shadow:
+            0 1px 2px rgb(15 23 42 / 0.04),
+            0 4px 12px rgb(15 23 42 / 0.06);
+    }
+
+    .shadow-float {
+        box-shadow:
+            0 8px 24px rgb(15 23 42 / 0.08),
+            0 2px 6px rgb(15 23 42 / 0.04);
+    }
+
+    .nav-pill-active {
+        @apply bg-accent-soft font-semibold text-accent ring-1 ring-accent/15;
+    }
+
+    /*
+     * Sidebar accordion — do NOT use Tailwind's `peer` class here (conflicts with
+     * the mobile drawer `peer` and other peer-* utilities). Use .nav-accordion-input only.
+     */
+    .nav-accordion-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        overflow: hidden;
+        transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-accordion-input:checked ~ .nav-accordion-panel {
+        grid-template-rows: 1fr;
+    }
+
+    .nav-accordion-input:checked ~ .nav-accordion-trigger {
+        @apply bg-surface-muted text-ink;
+    }
+
+    .nav-accordion-input:checked ~ .nav-accordion-trigger .nav-accordion-chevron {
+        transform: rotate(180deg);
+    }
+
+    .nav-accordion-panel-inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .admin-nav-section[open] .admin-nav-section-chevron {
+        transform: rotate(180deg);
+    }
+
+    .admin-nav-subsection[open] .admin-nav-subsection-chevron {
+        transform: rotate(180deg);
+    }
+
+    /* Mobile sidebar drawer */
+    @media (max-width: 1023px) {
+        .lms-drawer-toggle {
+            position: relative;
+            z-index: 60;
+        }
+
+        .lms-sidebar {
+            z-index: 50;
+            transform: translateX(-100%);
+        }
+
+        .lms-sidebar.lms-sidebar-open {
+            transform: translateX(0);
+        }
+
+        .lms-drawer-backdrop {
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lms-drawer-backdrop.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        body.lms-drawer-open {
+            overflow: hidden;
+        }
+    }
+
+    /* Teacher / student login — animated showcase */
+    @keyframes auth-portal-blob-a {
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.55;
+        }
+        50% {
+            transform: translate(8%, -6%) scale(1.12);
+            opacity: 0.75;
+        }
+    }
+    @keyframes auth-portal-blob-b {
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.45;
+        }
+        50% {
+            transform: translate(-10%, 8%) scale(1.08);
+            opacity: 0.65;
+        }
+    }
+    @keyframes auth-portal-blob-c {
+        0%,
+        100% {
+            transform: translate(0, 0) rotate(0deg);
+            opacity: 0.35;
+        }
+        50% {
+            transform: translate(5%, 12%) rotate(8deg);
+            opacity: 0.55;
+        }
+    }
+    @keyframes auth-portal-grid-drift {
+        0% {
+            background-position: 0 0;
+        }
+        100% {
+            background-position: 48px 48px;
+        }
+    }
+    @keyframes auth-portal-float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-14px);
+        }
+    }
+    @keyframes auth-portal-float-delayed {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+    @keyframes auth-portal-shimmer {
+        0% {
+            opacity: 0.35;
+        }
+        50% {
+            opacity: 0.85;
+        }
+        100% {
+            opacity: 0.35;
+        }
+    }
+    @keyframes auth-portal-line {
+        0% {
+            stroke-dashoffset: 300;
+        }
+        100% {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    .auth-portal-blob-a {
+        animation: auth-portal-blob-a 16s ease-in-out infinite;
+    }
+    .auth-portal-blob-b {
+        animation: auth-portal-blob-b 20s ease-in-out infinite;
+    }
+    .auth-portal-blob-c {
+        animation: auth-portal-blob-c 14s ease-in-out infinite;
+    }
+    .auth-portal-grid {
+        animation: auth-portal-grid-drift 24s linear infinite;
+    }
+    .auth-portal-float {
+        animation: auth-portal-float 5.5s ease-in-out infinite;
+    }
+    .auth-portal-float-delayed {
+        animation: auth-portal-float-delayed 6.5s ease-in-out infinite 0.4s;
+    }
+    .auth-portal-float-slow {
+        animation: auth-portal-float 8s ease-in-out infinite 0.2s;
+    }
+    .auth-portal-shimmer {
+        animation: auth-portal-shimmer 4s ease-in-out infinite;
+    }
+    .auth-portal-line {
+        animation: auth-portal-line 2.4s ease-out forwards;
+    }
+
+    /* Administrator login — command-centre motif (rings / orbit / scan, not portal blobs) */
+    @keyframes auth-admin-ring {
+        0% {
+            transform: scale(0.52);
+            opacity: 0.55;
+        }
+        100% {
+            transform: scale(1.45);
+            opacity: 0;
+        }
+    }
+    @keyframes auth-admin-orbit {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    @keyframes auth-admin-scan {
+        0% {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+        15% {
+            opacity: 0.18;
+        }
+        100% {
+            transform: translateX(320%);
+            opacity: 0;
+        }
+    }
+    @keyframes auth-admin-pulse {
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 0.78;
+        }
+        50% {
+            transform: scale(1.05);
+            opacity: 1;
+        }
+    }
+    @keyframes auth-admin-grid-breathe {
+        0%,
+        100% {
+            opacity: 0.045;
+        }
+        50% {
+            opacity: 0.09;
+        }
+    }
+    @keyframes auth-admin-headline {
+        0%,
+        100% {
+            opacity: 0.55;
+        }
+        50% {
+            opacity: 0.95;
+        }
+    }
+
+    .auth-admin-ring {
+        animation: auth-admin-ring 3.4s ease-out infinite;
+    }
+    .auth-admin-ring-delay-a {
+        animation-delay: 1.1s;
+    }
+    .auth-admin-ring-delay-b {
+        animation-delay: 2.2s;
+    }
+    .auth-admin-orbit {
+        animation: auth-admin-orbit 42s linear infinite;
+    }
+    .auth-admin-orbit-reverse {
+        animation: auth-admin-orbit 54s linear infinite reverse;
+    }
+    .auth-admin-scan {
+        animation: auth-admin-scan 7.5s ease-in-out infinite;
+    }
+    .auth-admin-pulse {
+        animation: auth-admin-pulse 3.2s ease-in-out infinite;
+    }
+    .auth-admin-pulse-delay {
+        animation: auth-admin-pulse 3.2s ease-in-out infinite 0.45s;
+    }
+    .auth-admin-pulse-delay-b {
+        animation: auth-admin-pulse 3.2s ease-in-out infinite 0.9s;
+    }
+    .auth-admin-grid-breathe {
+        animation: auth-admin-grid-breathe 5s ease-in-out infinite;
+    }
+    .auth-admin-headline {
+        animation: auth-admin-headline 5s ease-in-out infinite;
+    }
+
+    /* Marketing landing — bright hero mesh */
+    @keyframes landing-hero-blob-a {
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.65;
+        }
+        50% {
+            transform: translate(6%, -10%) scale(1.12);
+            opacity: 0.9;
+        }
+    }
+    @keyframes landing-hero-blob-b {
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.55;
+        }
+        50% {
+            transform: translate(-8%, 12%) scale(1.1);
+            opacity: 0.82;
+        }
+    }
+    @keyframes landing-hero-blob-c {
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1) rotate(0deg);
+            opacity: 0.45;
+        }
+        50% {
+            transform: translate(4%, 6%) scale(1.15) rotate(-6deg);
+            opacity: 0.7;
+        }
+    }
+    @keyframes landing-hero-grid {
+        0% {
+            background-position: 0 0, 0 0;
+        }
+        100% {
+            background-position: 40px 40px, -40px 40px;
+        }
+    }
+    @keyframes landing-hero-shine {
+        0% {
+            transform: translateX(-80%) skewX(-14deg);
+            opacity: 0;
+        }
+        18% {
+            opacity: 0.55;
+        }
+        100% {
+            transform: translateX(160%) skewX(-14deg);
+            opacity: 0;
+        }
+    }
+
+    .landing-hero-blob-a {
+        animation: landing-hero-blob-a 14s ease-in-out infinite;
+    }
+    .landing-hero-blob-b {
+        animation: landing-hero-blob-b 18s ease-in-out infinite;
+    }
+    .landing-hero-blob-c {
+        animation: landing-hero-blob-c 12s ease-in-out infinite;
+    }
+    .landing-hero-grid {
+        animation: landing-hero-grid 22s linear infinite;
+    }
+    .landing-hero-shine {
+        animation: landing-hero-shine 5.5s ease-in-out infinite;
+    }
+
+    .landing-card-icon {
+        transition:
+            transform 0.5s cubic-bezier(0.34, 1.45, 0.64, 1),
+            filter 0.35s ease;
+    }
+    .landing-login-card:hover .landing-card-icon {
+        transform: scale(1.14) rotate(-10deg);
+        filter: drop-shadow(0 10px 22px rgb(15 23 42 / 0.15));
+    }
+    .landing-login-card:hover .landing-card-icon--admin {
+        transform: scale(1.14) rotate(10deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .auth-portal-blob-a,
+        .auth-portal-blob-b,
+        .auth-portal-blob-c,
+        .auth-portal-grid,
+        .auth-portal-float,
+        .auth-portal-float-delayed,
+        .auth-portal-float-slow,
+        .auth-portal-shimmer,
+        .auth-portal-line,
+        .auth-admin-ring,
+        .auth-admin-orbit,
+        .auth-admin-orbit-reverse,
+        .auth-admin-scan,
+        .auth-admin-pulse,
+        .auth-admin-pulse-delay,
+        .auth-admin-pulse-delay-b,
+        .auth-admin-grid-breathe,
+        .auth-admin-headline {
+            animation: none !important;
+            stroke-dashoffset: 0 !important;
+        }
+
+        .landing-hero-blob-a,
+        .landing-hero-blob-b,
+        .landing-hero-blob-c,
+        .landing-hero-grid,
+        .landing-hero-shine {
+            animation: none !important;
+        }
+
+        .landing-login-card:hover .landing-card-icon,
+        .landing-login-card:hover .landing-card-icon--admin {
+            transform: none !important;
+            filter: none !important;
+        }
+
+        .auth-admin-scan {
+            opacity: 0 !important;
+        }
+
+        .auth-admin-ring {
+            opacity: 0 !important;
+            transform: scale(1) !important;
+        }
+
+        .nav-accordion-panel {
+            transition-duration: 0.01ms;
+        }
+
+        .nav-accordion-chevron {
+            transition-duration: 0.01ms !important;
+        }
+
+        .announcements-marquee-track {
+            animation: none !important;
+            transform: none !important;
+        }
+    }
+}
+
+@keyframes announcements-marquee-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.announcements-marquee-viewport::before,
+.announcements-marquee-viewport::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2.5rem;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.announcements-marquee-viewport::before {
+    left: 0;
+    background: linear-gradient(to right, rgb(255 251 235 / 0.95), transparent);
+}
+
+.announcements-marquee-viewport::after {
+    right: 0;
+    background: linear-gradient(to left, rgb(255 251 235 / 0.95), transparent);
+}
+
+.announcements-marquee-track {
+    animation: announcements-marquee-scroll 45s linear infinite;
+}
+
+.announcements-marquee-track--slow {
+    animation-duration: 85s;
+}
+
+.lms-announcement-overlay {
+    z-index: 9998;
+}
+
+.lms-announcement-overlay--top {
+    z-index: 9999;
+}
+
+.lms-announcement-modal {
+    max-height: min(88vh, 40rem);
+}
+
+.lms-announcement-modal-body {
+    max-height: calc(min(88vh, 40rem) - 3rem);
+}
+
+.lms-announcement-attachment-preview {
+    height: 100px;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lms-announcement-list-preview {
+    height: 100px;
+    width: 100%;
+    cursor: zoom-in;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lms-announcement-list-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.lms-announcement-lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+}
+
+.lms-announcement-lightbox-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lms-announcement-media-scroll {
+    -webkit-overflow-scrolling: touch;
+}
+
+.announcements-marquee-viewport:hover .announcements-marquee-track {
+    animation-play-state: paused;
+}
+
+/* Public landing / sign-in page */
+.landing-body {
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+
+.landing-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.landing-backdrop__image {
+    position: absolute;
+    inset: -24px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(var(--landing-blur, 8px));
+    transform: scale(1.05);
+}
+
+.landing-backdrop__fallback {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(155deg, #1e3a5f 0%, #5c2e4a 45%, #1a1a2e 100%);
+}
+
+.landing-backdrop__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(15 23 42 / var(--landing-overlay, 0.5));
+}
+
+.landing-hero__title {
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(2rem, 6vw, 3.125rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.12;
+}
+
+.landing-submit-btn {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    background-color: #722f37;
+    box-shadow: 0 2px 8px rgb(114 47 55 / 0.35);
+    cursor: pointer;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.landing-submit-btn:hover {
+    background-color: #5c2329;
+}
+
+.landing-submit-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(114 47 55 / 0.35);
+}
+
+.landing-portal-btn {
+    display: block;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    background-color: #722f37;
+    box-shadow: 0 2px 8px rgb(114 47 55 / 0.35);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.landing-portal-btn:hover {
+    background-color: #5c2329;
+}
+
+.landing-portal-btn--active {
+    background-color: #4a1c22;
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.25);
+}
+
+@layer components {
+    .lms-no-number-spinner[type='number']::-webkit-outer-spin-button,
+    .lms-no-number-spinner[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .lms-no-number-spinner[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    .lms-file-input {
+        @apply border-2 border-indigo-300 bg-indigo-50;
+    }
+
+    .lms-file-input::file-selector-button {
+        @apply mr-3 rounded-lg border-0 bg-indigo-600 px-3 py-2 text-xs font-semibold text-white;
+    }
+
+    .lms-file-input-sky {
+        @apply border-2 border-sky-300 bg-white;
+    }
+
+    .lms-file-input-sky::file-selector-button {
+        @apply mr-3 rounded-lg border-0 bg-sky-700 px-3 py-2 text-xs font-semibold text-white;
+    }
+
+    .lms-select {
+        @apply min-h-11 text-base leading-normal;
+    }
+
+    .lms-table-fit {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .lms-table-fit th,
+    .lms-table-fit td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        vertical-align: top;
+    }
+
+    .lms-table-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-gutter: stable;
+    }
+
+    .lms-table-scroll::-webkit-scrollbar {
+        height: 0.5rem;
+    }
+
+    .lms-table-scroll::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background-color: rgb(203 213 225);
+    }
+
+    .lms-table-scroll::-webkit-scrollbar-track {
+        background-color: rgb(248 250 252);
+    }
+
+    .lms-fit-table,
+    .lms-roster-table,
+    .lms-student-assignments-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+    .lms-fit-table th,
+    .lms-fit-table td,
+    .lms-roster-table th,
+    .lms-roster-table td,
+    .lms-student-assignments-table th,
+    .lms-student-assignments-table td {
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .lms-fit-table thead th,
+    .lms-roster-table thead th,
+    .lms-student-assignments-table thead th {
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .lms-branded-table-headers table > thead,
+    .lms-branded-table-headers table > thead > tr {
+        background-color: #006fab !important;
+        background-image: none !important;
+    }
+
+    .lms-branded-table-headers table > thead th,
+    .lms-branded-table-headers table > thead td {
+        color: #fff !important;
+        border-bottom-color: rgb(255 255 255 / 0.28) !important;
+        padding: 0.75rem 1rem !important;
+    }
+
+    .lms-teacher-portal table > tbody > tr > th,
+    .lms-teacher-portal table > tbody > tr > td {
+        padding: 0.75rem 1rem;
+    }
+
+    .lms-teacher-portal .lms-teacher-shell-body > table,
+    .lms-teacher-portal .lms-teacher-shell-body > .overflow-x-auto,
+    .lms-teacher-portal .lms-teacher-shell-body > .lms-bordered-table-wrap,
+    .lms-teacher-portal .lms-teacher-shell-body > .lms-table-scroll,
+    .lms-teacher-portal .lms-teacher-shell-body > .lms-fit-table-wrap {
+        margin-left: -1rem;
+        margin-right: -1rem;
+        width: calc(100% + 2rem);
+        max-width: none;
+    }
+
+    @media (min-width: 640px) {
+        .lms-teacher-portal .lms-teacher-shell-body > table,
+        .lms-teacher-portal .lms-teacher-shell-body > .overflow-x-auto,
+        .lms-teacher-portal .lms-teacher-shell-body > .lms-bordered-table-wrap,
+        .lms-teacher-portal .lms-teacher-shell-body > .lms-table-scroll,
+        .lms-teacher-portal .lms-teacher-shell-body > .lms-fit-table-wrap {
+            margin-left: -1.25rem;
+            margin-right: -1.25rem;
+            width: calc(100% + 2.5rem);
+        }
+    }
+
+    .lms-teacher-portal .lms-teacher-table-card {
+        padding: 0;
+    }
+
+    .lms-teacher-portal .lms-teacher-table-card > .overflow-x-auto {
+        padding: 0;
+    }
+
+    .lms-teacher-portal .lms-teacher-page-card {
+        padding: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .lms-teacher-portal .lms-teacher-page-card {
+            padding: 1.25rem;
+        }
+    }
+
+    .lms-col-actions {
+        width: 3.25rem;
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    .lms-col-actions-stacked {
+        white-space: nowrap;
+        text-align: right;
+        vertical-align: middle;
+    }
+
+    .lms-col-list-due,
+    .lms-col-list-scheduled {
+        white-space: nowrap;
+        text-align: center;
+        vertical-align: middle;
+        line-height: 1.25;
+    }
+
+    .lms-due-two-line time {
+        font-size: 0.75rem;
+        color: var(--color-ink-muted);
+    }
+
+    .lms-assignments-index-table,
+    .lms-quizzes-index-table {
+        min-width: 44rem;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-index-table {
+        min-width: 0;
+    }
+
+    .lms-assignments-index-table .lms-col-assignment-title {
+        width: 25%;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    .lms-assignments-index-table .lms-col-list-due {
+        width: 10%;
+    }
+
+    .lms-assignments-index-table .lms-col-actions-stacked {
+        width: 25%;
+    }
+
+    .lms-assignments-index-page,
+    .lms-quizzes-index-page {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-shell,
+    .lms-quizzes-index-page .lms-quizzes-index-shell {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .lms-teacher-portal .lms-assignments-index-page .lms-teacher-shell-body > .lms-table-scroll,
+    .lms-teacher-portal .lms-quizzes-index-page .lms-teacher-shell-body > .lms-table-scroll {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100%;
+    }
+
+    .lms-assignments-index-page .lms-table-scroll,
+    .lms-quizzes-index-page .lms-table-scroll {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-inline: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .lms-assignments-index-page .lms-table-scroll,
+        .lms-quizzes-index-page .lms-table-scroll {
+            padding-inline: 1.25rem;
+        }
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        table-layout: auto;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-index-table {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        table-layout: fixed;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table th,
+    .lms-assignments-index-page .lms-assignments-index-table td,
+    .lms-quizzes-index-page .lms-quizzes-index-table th,
+    .lms-quizzes-index-page .lms-quizzes-index-table td {
+        padding-inline: 0.5rem;
+    }
+
+    @media (min-width: 640px) {
+        .lms-assignments-index-page .lms-assignments-index-table th,
+        .lms-assignments-index-page .lms-assignments-index-table td,
+        .lms-quizzes-index-page .lms-quizzes-index-table th,
+        .lms-quizzes-index-page .lms-quizzes-index-table td {
+            padding-inline: 0.75rem;
+        }
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table .lms-col-list-due,
+    .lms-assignments-index-page .lms-assignments-index-table .lms-col-actions-stacked {
+        width: auto;
+    }
+
+    .lms-assignments-index-page .lms-teacher-shell-body,
+    .lms-quizzes-index-page .lms-teacher-shell-body {
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table .lms-col-assignment-title {
+        overflow: hidden;
+        max-width: 12rem;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-col-title {
+        width: 36%;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-col-batch {
+        width: 28%;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-col-scheduled {
+        width: 16%;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-col-actions {
+        width: 20%;
+    }
+
+    .lms-quiz-title-cell,
+    .lms-quiz-batch-cell {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .lms-quizzes-index-page .lms-quizzes-index-table .lms-col-actions-stacked > div {
+        justify-content: flex-end;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table .lms-col-list-due {
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table .lms-due-two-line span,
+    .lms-assignments-index-page .lms-assignments-index-table .lms-due-two-line time {
+        display: block;
+        white-space: nowrap;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table .lms-col-actions-stacked,
+    .lms-quizzes-index-page .lms-quizzes-index-table .lms-col-actions-stacked {
+        white-space: normal;
+    }
+
+    .lms-assignments-index-page .lms-assignments-index-table .lms-col-actions-stacked > div,
+    .lms-quizzes-index-page .lms-quizzes-index-table .lms-col-actions-stacked > div {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .lms-col-assignment-title .lms-cell-truncate {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+
+    .lms-col-title {
+        width: 9%;
+        max-width: 7.5rem;
+        white-space: normal;
+        line-height: 1.3;
+    }
+
+    .lms-col-title .lms-cell-truncate {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+
+    .lms-roster-col-name {
+        width: 14%;
+        max-width: 9rem;
+        white-space: normal;
+        line-height: 1.3;
+    }
+
+    .lms-col-roll {
+        width: 3.75rem;
+    }
+
+    .lms-col-status {
+        width: 6rem;
+    }
+
+    .lms-col-mark,
+    .lms-roster-col-mark {
+        width: 5.5rem;
+    }
+
+    .lms-col-file,
+    .lms-roster-col-file {
+        width: 6.75rem;
+        max-width: 6.75rem;
+        text-align: left;
+        font-size: 0.875rem;
+    }
+
+    .lms-col-due,
+    .lms-col-submitted {
+        width: 4.75rem;
+        max-width: 4.75rem;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .lms-col-grade {
+        width: 4rem;
+    }
+
+    .lms-col-assigned {
+        width: 4.75rem;
+        max-width: 4.75rem;
+        font-size: 0.875rem;
+        white-space: nowrap;
+    }
+
+    .lms-col-assigned-by {
+        width: 5rem;
+        max-width: 5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-ink);
+    }
+
+    .lms-col-assigned-by .lms-teacher-name {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .lms-fit-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    .lms-teacher-portal .lms-fit-table-wrap {
+        margin-left: 0;
+        margin-right: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .lms-teacher-portal .lms-fit-table-wrap .lms-fit-table,
+    .lms-teacher-portal .lms-fit-table-wrap .lms-roster-table {
+        min-width: 44rem;
+    }
+
+    .lms-bordered-table-wrap {
+        @apply overflow-x-auto;
+    }
+
+    .lms-bordered-table {
+        @apply w-full min-w-[720px] border-collapse text-left text-sm;
+    }
+
+    .lms-bordered-table thead,
+    .lms-bordered-table thead tr {
+        background-color: #006fab !important;
+        background-image: none !important;
+    }
+
+    .lms-bordered-table thead th {
+        border: 1px solid rgb(255 255 255 / 0.28);
+        background-color: #006fab !important;
+        background-image: none !important;
+        color: #fff !important;
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        vertical-align: middle;
+    }
+
+    .lms-bordered-table--flush-top thead tr:first-child th {
+        border-top: none;
+    }
+
+    .lms-bordered-table--flush-top thead tr:first-child th:first-child {
+        border-left: none;
+    }
+
+    .lms-bordered-table--flush-top thead tr:first-child th:last-child {
+        border-right: none;
+    }
+
+    .lms-bordered-table tbody td {
+        border: 1px solid var(--color-border);
+        background-color: var(--color-surface);
+        padding: 0.625rem 1rem;
+        vertical-align: middle;
+    }
+
+    .lms-bordered-table tbody tr:hover td {
+        background-color: color-mix(in srgb, var(--color-surface-muted) 45%, var(--color-surface));
+    }
+
+    .lms-bordered-table tbody tr.marksheet-row-active td,
+    .lms-bordered-table tbody tr.marksheet-row-active:hover td {
+        background-color: color-mix(in srgb, #e0f2fe 78%, var(--color-surface)) !important;
+    }
+
+    .lms-bordered-table tbody tr.marksheet-row-absent td,
+    .lms-bordered-table tbody tr.marksheet-row-absent:hover td {
+        background-color: color-mix(in srgb, #fee2e2 82%, var(--color-surface)) !important;
+    }
+
+    .lms-bordered-table tbody tr.marksheet-row-active td.marksheet-cell-focus,
+    .lms-bordered-table tbody tr.marksheet-row-absent td.marksheet-cell-focus {
+        background-color: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)) !important;
+        box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+    }
+
+    .lms-bordered-table tfoot td {
+        border: 1px solid var(--color-border);
+        background-color: color-mix(in srgb, var(--color-surface-muted) 50%, var(--color-surface));
+        padding: 0.625rem 1rem;
+        font-weight: 600;
+        vertical-align: middle;
+    }
+
+    .lms-bordered-table-wrap .lms-bordered-table + .lms-attendance-report-student-heading {
+        margin-top: -1px;
+        border-left: 1px solid var(--color-border);
+        border-right: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+        background-color: color-mix(in srgb, var(--color-surface-muted) 50%, var(--color-surface));
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-ink);
+    }
+
+    .lms-bordered-table-wrap .lms-bordered-table + .lms-bordered-table {
+        margin-top: -1px;
+    }
+
+    .lms-bordered-table-wrap .lms-bordered-table + .lms-bordered-table thead tr:first-child th {
+        border-top: 1px solid rgb(255 255 255 / 0.28);
+    }
+
+    .lms-attendance-report-students {
+        table-layout: fixed;
+        min-width: 42rem;
+    }
+
+    .lms-attendance-report-students col.lms-col-roll {
+        width: 12rem;
+    }
+
+    .lms-attendance-report-students th.lms-attendance-col-roll,
+    .lms-attendance-report-students td.lms-attendance-col-roll {
+        width: 12rem;
+        min-width: 12rem;
+        max-width: 12rem;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
+        vertical-align: middle;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .lms-attendance-report-students td.lms-attendance-col-roll .lms-roll-no {
+        display: block;
+        width: 100%;
+        max-width: none;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+        color: var(--color-ink);
+        line-height: 1.4;
+    }
+
+    .lms-attendance-report-students .lms-col-marked {
+        width: 11rem;
+        white-space: nowrap;
+    }
+
+    .lms-attendance-report-students .lms-col-view {
+        width: 5.5rem;
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    .lms-attendance-report-page {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-shell {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .lms-teacher-portal .lms-attendance-report-page .lms-teacher-shell-body > .lms-bordered-table-wrap {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100% !important;
+        max-width: 100%;
+    }
+
+    .lms-attendance-report-page .lms-bordered-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-shell {
+        overflow-x: auto;
+    }
+
+    .lms-attendance-report-page .lms-bordered-table {
+        width: 100%;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sections,
+    .lms-attendance-report-page .lms-attendance-report-sessions {
+        table-layout: fixed;
+    }
+
+    @media (min-width: 768px) {
+        .lms-attendance-report-page .lms-attendance-report-sections {
+            min-width: 32rem;
+        }
+
+        .lms-attendance-report-page .lms-attendance-report-sessions {
+            min-width: 48rem;
+        }
+
+        .lms-attendance-report-page .lms-attendance-report-students {
+            min-width: 36rem;
+        }
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sections th:nth-child(1),
+    .lms-attendance-report-page .lms-attendance-report-sections td:nth-child(1) {
+        width: 36%;
+        word-break: break-word;
+        white-space: normal;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sections th:nth-child(n + 2),
+    .lms-attendance-report-page .lms-attendance-report-sections td:nth-child(n + 2) {
+        width: 16%;
+    }
+
+    /* Date | Class session | Batch | Subject | Entries | Action */
+    .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(1),
+    .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(1) {
+        width: 6.5rem;
+        white-space: nowrap;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(2),
+    .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(2),
+    .lms-attendance-report-page .lms-attendance-report-sessions .lms-attendance-report-class-session {
+        width: 11.5rem;
+        min-width: 11.5rem;
+        max-width: 11.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(3),
+    .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(3),
+    .lms-attendance-report-page .lms-attendance-report-sessions .lms-attendance-report-batch {
+        width: 30%;
+        min-width: 10rem;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: normal;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(4),
+    .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(4),
+    .lms-attendance-report-page .lms-attendance-report-sessions .lms-attendance-report-subject {
+        width: 11%;
+        min-width: 5.5rem;
+        max-width: 9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(5),
+    .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(5) {
+        width: 4.5rem;
+        white-space: nowrap;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(6),
+    .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(6) {
+        width: 10rem;
+        white-space: nowrap;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-students {
+        table-layout: auto;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-students th.lms-attendance-col-roll,
+    .lms-attendance-report-page .lms-attendance-report-students td.lms-attendance-col-roll {
+        width: auto;
+        min-width: 6.5rem;
+        max-width: 9rem;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-students .lms-col-marked {
+        width: auto;
+        min-width: 7rem;
+        white-space: normal;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-students .lms-col-view {
+        width: 4.5rem;
+    }
+
+    .lms-attendance-report-page .lms-attendance-report-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.375rem 0.625rem;
+    }
+
+    .lms-attendance-report-page .lms-bordered-table-wrap .lms-attendance-report-student-heading {
+        margin-top: 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.75rem;
+        padding: 0.625rem 0.875rem;
+    }
+
+    @media (max-width: 1023px) {
+        .lms-attendance-report-page .lms-bordered-table thead th,
+        .lms-attendance-report-page .lms-bordered-table tbody td,
+        .lms-attendance-report-page .lms-bordered-table tfoot td {
+            padding: 0.5rem 0.625rem;
+            font-size: 0.8125rem;
+        }
+
+        .lms-attendance-report-page .lms-attendance-report-sessions th:nth-child(6),
+        .lms-attendance-report-page .lms-attendance-report-sessions td:nth-child(6) {
+            width: 9rem;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .lms-attendance-report-page .lms-bordered-table-wrap {
+            overflow-x: visible;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table,
+        .lms-attendance-report-page .lms-bordered-table thead,
+        .lms-attendance-report-page .lms-bordered-table tbody,
+        .lms-attendance-report-page .lms-bordered-table tfoot,
+        .lms-attendance-report-page .lms-bordered-table tr,
+        .lms-attendance-report-page .lms-bordered-table th,
+        .lms-attendance-report-page .lms-bordered-table td {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table {
+            min-width: 0 !important;
+            table-layout: auto !important;
+            border: none;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table thead {
+            display: none;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table tbody tr,
+        .lms-attendance-report-page .lms-bordered-table tfoot tr {
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--color-border);
+            border-radius: 0.75rem;
+            background: var(--color-surface);
+            overflow: hidden;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table tbody td,
+        .lms-attendance-report-page .lms-bordered-table tfoot td {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid var(--color-border);
+            text-align: right !important;
+            white-space: normal !important;
+            word-break: break-word;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table tbody td:last-child,
+        .lms-attendance-report-page .lms-bordered-table tfoot td:last-child {
+            border-bottom: none;
+        }
+
+        .lms-attendance-report-page .lms-bordered-table tbody td::before,
+        .lms-attendance-report-page .lms-bordered-table tfoot td::before {
+            content: attr(data-label);
+            flex: 0 0 auto;
+            max-width: 45%;
+            text-align: left;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--color-ink-muted);
+        }
+
+        .lms-attendance-report-page .lms-attendance-report-actions {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .lms-attendance-report-page .lms-attendance-report-students th.lms-attendance-col-roll,
+        .lms-attendance-report-page .lms-attendance-report-students td.lms-attendance-col-roll,
+        .lms-attendance-report-page .lms-attendance-report-students .lms-col-marked,
+        .lms-attendance-report-page .lms-attendance-report-students .lms-col-view {
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+        }
+    }
+
+    .lms-roll-no {
+        display: inline-block;
+        max-width: none;
+        white-space: nowrap;
+        word-break: keep-all;
+        overflow-wrap: normal;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8125rem;
+        line-height: 1.25;
+    }
+
+    .lms-student-accounts-shell > div:first-child h3 {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 1.25rem;
+        line-height: 1.4;
+    }
+
+    .lms-student-accounts {
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .lms-student-accounts table {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .lms-student-accounts thead th {
+        font-size: 0.9375rem;
+        line-height: 1.4;
+    }
+
+    .lms-student-accounts .lms-roll-no {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 1rem;
+    }
+
+    .lms-student-accounts table td.font-mono,
+    .lms-student-accounts table input.font-mono,
+    .lms-student-accounts table td.text-base,
+    .lms-student-accounts table td.text-base span {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 1rem;
+    }
+
+    .lms-student-accounts table button.text-xs,
+    .lms-student-accounts table input.text-xs,
+    .lms-student-accounts table label.text-xs {
+        font-size: 0.9375rem;
+    }
+
+    .lms-academic-record-block,
+    .lms-academic-record-block .lms-academic-record-field,
+    .lms-academic-record-block .lms-academic-record-exam-type,
+    .lms-academic-record-view-line {
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .lms-academic-record-line {
+        display: grid;
+        width: 100%;
+        grid-template-columns:
+            minmax(0, 2fr)
+            minmax(0, 2fr)
+            minmax(0, 1.5fr)
+            minmax(0, 1.5fr)
+            minmax(0, 1.5fr)
+            minmax(0, 1.5fr);
+        gap: 0.75rem;
+        align-items: end;
+    }
+
+    .lms-academic-record-line .lms-academic-record-school {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .lms-academic-record-line .lms-academic-record-school input {
+        min-width: 0;
+        text-overflow: ellipsis;
+    }
+
+    .lms-academic-record-line > * {
+        min-width: 0;
+    }
+
+    .lms-academic-record-line input[type='text'],
+    .lms-academic-record-line input[type='number'] {
+        min-width: 0;
+        width: 100%;
+        min-height: 2.625rem;
+    }
+
+    .lms-academic-record-field {
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .lms-academic-record-line input.lms-roll-no {
+        white-space: nowrap;
+        font-size: 0.875rem;
+        letter-spacing: -0.02em;
+    }
+
+    .lms-academic-record-exam-type label {
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .lms-academic-record-file-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1rem;
+    }
+
+    .lms-academic-record-file-input {
+        width: auto;
+        max-width: 100%;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .lms-academic-record-file-input::file-selector-button {
+        padding: 0.35rem 0.65rem;
+    }
+
+    .lms-academic-record-view-line {
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 0.8125rem;
+        line-height: 1.4;
+    }
+
+    .lms-academic-record-marks-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+    }
+
+    .lms-academic-record-marks-table th,
+    .lms-academic-record-marks-table td {
+        padding: 0.75rem 0.45rem;
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .lms-academic-record-marks-table th {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--color-ink-muted);
+    }
+
+    .lms-academic-record-marks-table td {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        font-variant-numeric: tabular-nums lining-nums;
+        font-feature-settings: 'tnum' 1, 'lnum' 1;
+    }
+
+    .lms-academic-record-marks-table .col-subject {
+        width: 16%;
+        font-weight: 500;
+        color: var(--color-ink);
+    }
+
+    .lms-academic-record-marks-table .col-mark {
+        width: 8%;
+        text-align: right;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--color-ink);
+    }
+
+    .lms-academic-record-marks-table .col-total {
+        width: 9%;
+        text-align: right;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: var(--color-accent);
+    }
+
+    /* Mark / score chips used in progress & roster-style tables */
+    .lms-mark-value {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 3.25rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 0.5rem;
+        background: var(--color-surface-muted);
+        border: 1px solid var(--color-border);
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.875rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums lining-nums;
+        font-feature-settings: 'tnum' 1, 'lnum' 1;
+        letter-spacing: 0.01em;
+        line-height: 1.25;
+        color: var(--color-ink);
+        white-space: nowrap;
+    }
+
+    .lms-mark-value--empty {
+        min-width: 2rem;
+        font-weight: 400;
+        color: var(--color-ink-muted);
+        background: transparent;
+        border-color: transparent;
+    }
+
+    .lms-mark-value--total {
+        background: var(--color-accent-soft);
+        border-color: color-mix(in srgb, var(--color-accent) 25%, white);
+        color: var(--color-accent);
+        font-weight: 600;
+    }
+
+    .lms-student-profile-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: inherit;
+        font-size: 0.875rem;
+        line-height: 1.375rem;
+    }
+
+    .lms-student-profile-table th,
+    .lms-student-profile-table td,
+    .lms-student-profile-table a {
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    .lms-student-profile-table th {
+        font-weight: 700;
+    }
+
+    .lms-student-profile-table td {
+        font-weight: 500;
+    }
+
+    .lms-students-index-table .lms-students-col-sr {
+        width: 3.25rem;
+        min-width: 3.25rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .lms-students-index-table .lms-students-col-roll {
+        width: auto;
+        min-width: 11ch;
+        max-width: none;
+        white-space: nowrap;
+        word-break: keep-all;
+        overflow-wrap: normal;
+        vertical-align: middle;
+    }
+
+    .lms-students-index-table thead .lms-students-col-roll {
+        white-space: nowrap;
+    }
+
+    .lms-students-index-table .lms-students-col-actions {
+        width: 5.5rem;
+    }
+
+    .lms-students-index-table .lms-students-col-batch {
+        white-space: nowrap;
+    }
+
+    @media (max-width: 1279px) {
+        .lms-col-assigned-by,
+        .lms-col-assigned {
+            display: none;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .lms-col-submitted {
+            display: none;
+        }
+
+        .lms-col-grade {
+            display: none;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .lms-col-title {
+            max-width: 5.5rem;
+        }
+
+        .lms-roster-col-name {
+            max-width: 6.5rem;
+        }
+
+        .lms-col-file,
+        .lms-roster-col-file {
+            width: 5.5rem;
+            max-width: 5.5rem;
+        }
+    }
+
+    .lms-subject-toggle[open] {
+        position: relative;
+        z-index: 15;
+    }
+
+    .lms-btn-prominent {
+        @apply rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700;
+    }
+
+    .lms-feedback-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        border: 1px solid #d97706;
+        border-radius: 0.5rem;
+        background-color: #fbbf24;
+        padding: 0.375rem 0.625rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: #451a03;
+        box-shadow: 0 1px 2px rgb(217 119 6 / 0.2);
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lms-feedback-btn:hover {
+        background-color: #fcd34d;
+        border-color: #b45309;
+    }
+
+    .lms-feedback-btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgb(251 191 36 / 0.45);
+    }
+
+    .lms-assignment-menu-item {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25;
+        color: var(--color-ink);
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.15s ease;
+    }
+
+    .lms-assignment-menu-item:hover {
+        background-color: var(--color-surface-muted);
+    }
+
+    .lms-assignment-menu-item:focus {
+        outline: none;
+        background-color: var(--color-surface-muted);
+    }
+
+    .lms-feedback-btn-menu {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25;
+        color: var(--color-ink);
+        box-shadow: none;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.15s ease;
+    }
+
+    .lms-feedback-btn-menu:hover {
+        background-color: var(--color-surface-muted);
+    }
+
+    .lms-feedback-btn-menu:focus {
+        outline: none;
+        background-color: var(--color-surface-muted);
+    }
+
+    .lms-feedback-btn-menu svg {
+        color: #d97706;
+    }
+
+    .lms-feedback-btn-soft {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        border: 1px solid #fde68a;
+        border-radius: 0.5rem;
+        background-color: #fffbeb;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: #92400e;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lms-feedback-btn-soft:hover {
+        background-color: #fef3c7;
+        border-color: #fcd34d;
+    }
+
+    .lms-feedback-btn-soft:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgb(251 191 36 / 0.35);
+    }
+
+    .lms-feedback-btn-soft svg {
+        color: #d97706;
+    }
+
+    .lms-date-field .lms-date-visible {
+        padding-right: 2.5rem;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='1.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6.75 3v2.25M17.25 3v2.25M4.5 8.25h15M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.65rem center;
+        background-size: 1.125rem;
+    }
+
+    /* Core layout if a deploy ever omits the Flatpickr bundle (calendar must not sit inline in the page). */
+    .flatpickr-calendar {
+        position: absolute;
+        display: none;
+        width: 18.75rem;
+        max-width: calc(100vw - 2rem);
+        z-index: 9999;
+        border-radius: 0.75rem;
+        border-color: var(--color-border);
+        box-shadow: 0 10px 40px rgb(15 23 42 / 0.12);
+        background: var(--color-surface);
+    }
+
+    .flatpickr-calendar.open {
+        display: block;
+    }
+
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.25rem;
+    }
+
+    .flatpickr-months .flatpickr-prev-month svg,
+    .flatpickr-months .flatpickr-next-month svg {
+        width: 0.875rem;
+        height: 0.875rem;
+    }
+
+    .flatpickr-weekdays {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .flatpickr-days {
+        width: 100%;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange {
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+    }
+
+    .flatpickr-day.selected:hover,
+    .flatpickr-day.startRange:hover,
+    .flatpickr-day.endRange:hover {
+        background: var(--color-accent-hover);
+        border-color: var(--color-accent-hover);
+    }
+
+    .fee-ledger-screen-table {
+        table-layout: fixed;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        border: 1px solid var(--color-border);
+    }
+
+    .fee-ledger-screen-table th,
+    .fee-ledger-screen-table td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        border: 1px solid var(--color-border);
+    }
+
+    .fee-ledger-screen-table thead th {
+        font-weight: 700;
+        background-color: color-mix(in srgb, var(--color-surface-muted) 85%, var(--color-surface));
+    }
+
+    .fee-ledger-screen-table tbody td {
+        font-weight: 600;
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+
+    .fee-ledger-screen-table .fee-ledger-col-desc {
+        white-space: normal;
+    }
+
+    .fee-ledger-screen-table tbody td.fee-ledger-received--bold {
+        font-weight: 700;
+    }
+
+    .fee-ledger-footer-card {
+        width: 100%;
+        max-width: 18rem;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .fee-ledger-footer-title {
+        margin-bottom: 0.75rem;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--color-ink-muted);
+    }
+
+    .fee-ledger-footer-table {
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .fee-ledger-footer-table th {
+        width: 58%;
+        padding: 0.5rem 0.625rem;
+        text-align: left;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--color-ink);
+        background-color: color-mix(in srgb, var(--color-surface-muted) 55%, transparent);
+    }
+
+    .fee-ledger-footer-table td {
+        padding: 0.5rem 0.625rem;
+        text-align: right;
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink);
+    }
+
+    .fee-ledger-footer-table--package-grid thead th {
+        width: auto;
+        padding: 0.5rem 0.625rem;
+        text-align: left;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--color-ink-muted);
+        background-color: color-mix(in srgb, var(--color-surface-muted) 70%, transparent);
+        white-space: nowrap;
+    }
+
+    .fee-ledger-footer-table--package-grid tbody td {
+        font-size: 0.875rem;
+    }
+
+    .fee-ledger-footer-table--package-grid tbody td:first-child {
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .fee-ledger-footer-card:has(.fee-ledger-footer-table--package-grid) {
+        max-width: none;
+        flex: 1 1 100%;
+    }
+
+    .fee-ledger-section-totals-label {
+        padding: 0.75rem 1rem;
+        text-align: right;
+        vertical-align: middle;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    .fee-ledger-total-box {
+        padding: 0.75rem 1rem;
+        text-align: right;
+        vertical-align: middle;
+        font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+        border-top: 2px solid var(--color-border);
+    }
+
+    .fee-ledger-total-box__label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+
+    .fee-ledger-total-box__amount {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+
+    .fee-ledger-total-box--due {
+        background-color: #fef3c7;
+        color: #78350f;
+    }
+
+    .fee-ledger-total-box--due .fee-ledger-total-box__label {
+        color: #92400e;
+    }
+
+    .fee-ledger-total-box--received {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .fee-ledger-total-box--received .fee-ledger-total-box__amount {
+        font-weight: 700;
+    }
+
+    .fee-ledger-total-box--balance {
+        background-color: #e0f2fe;
+        color: #0c4a6e;
+    }
+
+    .fee-ledger-total-box--balance .fee-ledger-total-box__label {
+        color: #0369a1;
+    }
+}
+
+@layer components {
+    .lms-student-portal {
+        overflow-x: hidden;
+    }
+
+    .lms-student-portal main,
+    .lms-student-portal main > div {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .lms-student-portal .lms-top-header {
+        height: auto;
+        min-height: 4rem;
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .lms-student-portal input,
+    .lms-student-portal select,
+    .lms-student-portal textarea {
+        max-width: 100%;
+    }
+
+    .lms-student-portal .lms-bordered-table {
+        min-width: 0 !important;
+    }
+
+    .lms-student-portal .lms-bordered-table th,
+    .lms-student-portal .lms-bordered-table td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .lms-student-portal .lms-academic-record-marks-table {
+        min-width: 42rem;
+    }
+
+    .lms-student-portal .lms-fee-ledger th,
+    .lms-student-portal .lms-fee-ledger td {
+        overflow-wrap: anywhere;
+    }
+
+    .lms-student-portal .lms-student-assignments-table .lms-col-file {
+        width: 8rem;
+        max-width: 8.5rem;
+    }
+
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        .lms-student-portal .lms-student-assignments-table {
+            min-width: 56rem;
+        }
+
+        .lms-student-portal .lms-student-assignments-table .lms-col-assigned-by,
+        .lms-student-portal .lms-student-assignments-table .lms-col-assigned,
+        .lms-student-portal .lms-student-assignments-table .lms-col-grade,
+        .lms-student-portal .lms-student-assignments-table .lms-col-submitted {
+            display: table-cell;
+        }
+    }
+
+    @media (max-width: 639px) {
+        .lms-student-portal .lms-top-header {
+            padding-inline: 0.75rem;
+        }
+
+        .lms-student-portal .lms-top-header h1 {
+            font-size: 1.05rem;
+        }
+
+        .lms-student-portal .lms-drawer-toggle-label {
+            display: none;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .lms-student-portal .lms-fit-table-wrap:has(.lms-stack-on-mobile) {
+            overflow: visible;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile {
+            min-width: 0 !important;
+            width: 100%;
+            table-layout: auto;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile,
+        .lms-student-portal .lms-stack-on-mobile tbody,
+        .lms-student-portal .lms-stack-on-mobile tr,
+        .lms-student-portal .lms-stack-on-mobile td {
+            display: block;
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile thead {
+            display: none;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile tbody {
+            padding: 0.5rem;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile tr {
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+            border-radius: 0.75rem;
+            background: var(--color-surface);
+        }
+
+        .lms-student-portal .lms-stack-on-mobile tr:last-child {
+            margin-bottom: 0;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile td {
+            display: flex !important;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 0.75rem;
+            border: none;
+            border-bottom: 1px solid var(--color-border);
+            padding: 0.65rem 0.75rem;
+            text-align: right !important;
+            white-space: normal !important;
+            word-break: break-word;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile td:last-child {
+            border-bottom: none;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile td::before {
+            content: attr(data-label);
+            flex: 0 0 auto;
+            max-width: 46%;
+            text-align: left;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--color-ink-muted);
+        }
+
+        .lms-student-portal .lms-stack-on-mobile td[data-label=""] {
+            display: block !important;
+            text-align: left !important;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile td[data-label=""]::before,
+        .lms-student-portal .lms-stack-on-mobile td:not([data-label])::before {
+            content: none;
+        }
+
+        .lms-student-portal .lms-stack-on-mobile .lms-teacher-name,
+        .lms-student-portal .lms-stack-on-mobile .lms-cell-truncate {
+            display: block;
+            overflow: visible;
+            text-overflow: unset;
+            white-space: normal;
+            -webkit-line-clamp: unset;
+        }
+
+        .lms-student-portal .lms-col-assigned-by,
+        .lms-student-portal .lms-col-assigned,
+        .lms-student-portal .lms-col-grade,
+        .lms-student-portal .lms-col-submitted,
+        .lms-student-portal .lms-col-file,
+        .lms-student-portal .lms-col-title,
+        .lms-student-portal .lms-col-due,
+        .lms-student-portal .lms-col-status,
+        .lms-student-portal .lms-col-actions {
+            display: flex !important;
+            width: 100% !important;
+            max-width: none !important;
+        }
+    }
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0;
+    display: none;
+}
+
+input[type='number'] {
+    -moz-appearance: textfield !important;
+    appearance: textfield !important;
+}
