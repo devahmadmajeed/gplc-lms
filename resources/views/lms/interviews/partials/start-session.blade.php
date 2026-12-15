@@ -186,3 +186,5 @@
         refresh();
     })();
 </script>
+
+@include('lms.enquiries.partials.offer-letter-modal')

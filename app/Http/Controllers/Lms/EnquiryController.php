@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Lms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lms\Concerns\ResolvesDefaultInstitute;
+use App\Http\Requests\GenerateAdmissionOfferLetterRequest;
 use App\Models\Enquiry;
 use App\Models\Institute;
 use App\Models\InterviewSession;
 use App\Models\InterviewSessionEntry;
+use App\Models\User;
+use App\Support\AdmissionOfferLetter;
 use App\Support\InstituteBranding;
 use App\Support\InterviewSheetMarks;
 use Illuminate\Http\RedirectResponse;
@@ -174,6 +177,20 @@ class EnquiryController extends Controller
             'returnTo' => $this->enquiryReturnTarget($request),
             'interviewSessionId' => $this->enquiryReturnSessionId($request),
             'cancelUrl' => $this->enquiryCancelUrl($request),
+        ]);
+    }
+
+    public function offerLetter(GenerateAdmissionOfferLetterRequest $request, Enquiry $enquiry): View
+    {
+        $enquiry->loadMissing('institute');
+        $user = $request->user();
+
+        return view('lms.enquiries.offer-letter', [
+            'letter' => AdmissionOfferLetter::forEnquiry(
+                $enquiry,
+                $request->validated(),
+                $user instanceof User ? $user : null,
+            ),
         ]);
     }
 

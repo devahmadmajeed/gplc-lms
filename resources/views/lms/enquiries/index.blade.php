@@ -89,4 +89,6 @@
             </div>
         @endif
     </x-lms.data-shell>
+
+    @include('lms.enquiries.partials.offer-letter-modal')
 @endsection

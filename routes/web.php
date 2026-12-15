@@ -249,6 +249,7 @@ Route::middleware(['portal.enforce', 'auth:admin', 'use.guard:admin', 'role:admi
         Route::get('/create', [EnquiryController::class, 'create'])->name('create');
         Route::post('/', [EnquiryController::class, 'store'])->name('store');
         Route::get('/{enquiry}/edit', [EnquiryController::class, 'edit'])->name('edit');
+        Route::post('/{enquiry}/offer-letter', [EnquiryController::class, 'offerLetter'])->whereNumber('enquiry')->name('offer-letter');
         Route::patch('/{enquiry}', [EnquiryController::class, 'update'])->name('update');
         Route::delete('/{enquiry}', [EnquiryController::class, 'destroy'])->name('destroy');
     });
