@@ -111,7 +111,7 @@
                                                 </td>
                                                 <td class="whitespace-nowrap px-3 py-2.5 text-right">
                                                     @if ($sub->file_path)
-                                                        <a href="{{ stored_public_url($sub->file_path) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-accent">PDF</a>
+                                                        <a href="{{ \App\Support\StoredPublicPath::url($sub->file_path) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-accent">PDF</a>
                                                     @else
                                                         —
                                                     @endif
@@ -182,7 +182,7 @@
                                                 </td>
                                                 <td class="whitespace-nowrap px-3 py-2.5 text-right">
                                                     @if ($sub->file_path)
-                                                        <a href="{{ stored_public_url($sub->file_path) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-accent">PDF</a>
+                                                        <a href="{{ \App\Support\StoredPublicPath::url($sub->file_path) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-accent">PDF</a>
                                                     @else
                                                         —
                                                     @endif

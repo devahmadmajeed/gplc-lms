@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\MarkDisplay;
+use App\Support\StoredPublicPath;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -142,7 +143,7 @@ class Quiz extends Model
             return (string) $this->link_url;
         }
 
-        return $this->pdf_path ? stored_public_url($this->pdf_path) : null;
+        return $this->pdf_path ? StoredPublicPath::url($this->pdf_path) : null;
     }
 
     public static function gradingSchemeOptions(): array

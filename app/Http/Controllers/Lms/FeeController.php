@@ -25,6 +25,7 @@ use App\Services\ReviseSemesterDiscountService;
 use App\Services\StudentAdvanceEnrollmentService;
 use App\Services\StudentFeePickerService;
 use App\Support\FeeChargeLabel;
+use App\Support\FeeReceiptPrint;
 use App\Support\LmsDate;
 use App\Support\MoneyAmount;
 use App\Support\PostedSemesterTuitionSummary;
@@ -2303,17 +2304,17 @@ class FeeController extends Controller
     {
         $this->assertPaymentInDefaultInstitute($payment);
         $payment->load([
-            'student',
-            'enrollment.batch',
+            'student.currentEnrollment',
+            'enrollment.batch.academicLevel',
+            'enrollment.batch.academicYear',
+            'allocations.charge.fund',
             'allocations.charge.batch.academicLevel',
             'allocations.charge.enrollment.batch.academicLevel',
         ]);
-        $institute = $this->defaultInstitute();
 
         return view('lms.fees.receipt-print', [
             'payment' => $payment,
-            'receiptIssuerName' => $this->receiptIssuerNameFor($payment),
-            'receiptPendingTotal' => $this->studentOpenChargesPendingTotal((int) $institute->id, (int) $payment->student_id),
+            'receipt' => FeeReceiptPrint::forPayment($payment),
         ]);
     }
 

@@ -47,7 +47,7 @@
                     @php
                         $isImage = str_starts_with((string) ($doc->file_mime ?? ''), 'image/');
                         $isPdf = str_contains((string) ($doc->file_mime ?? ''), 'pdf') || str_ends_with(strtolower((string) $doc->file_path), '.pdf');
-                        $fileUrl = stored_public_url($doc->file_path);
+                        $fileUrl = \App\Support\StoredPublicPath::url($doc->file_path);
                     @endphp
                     <li class="rounded-lg border border-border p-3">
                         <div class="flex flex-wrap items-start gap-3">

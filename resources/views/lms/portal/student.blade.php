@@ -48,10 +48,10 @@
                                                     @if ($unlocked)
                                                         <span class="flex flex-wrap items-center gap-2 text-xs">
                                                             @if ($module->pdf_path)
-                                                                <a href="{{ stored_public_url($module->pdf_path) }}" target="_blank" class="font-semibold text-accent">PDF</a>
+                                                                <a href="{{ \App\Support\StoredPublicPath::url($module->pdf_path) }}" target="_blank" class="font-semibold text-accent">PDF</a>
                                                             @endif
                                                             @if ($module->pptx_path)
-                                                                <a href="{{ stored_public_url($module->pptx_path) }}" target="_blank" class="font-semibold text-accent">PPTX</a>
+                                                                <a href="{{ \App\Support\StoredPublicPath::url($module->pptx_path) }}" target="_blank" class="font-semibold text-accent">PPTX</a>
                                                             @endif
                                                             @if ($module->video_url)
                                                                 <a href="{{ $module->video_url }}" target="_blank" class="font-semibold text-accent">Video</a>

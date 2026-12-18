@@ -26,7 +26,7 @@
             </label>
             <div class="js-module-pdf text-xs text-slate-600">
                 @if ($module->pdf_path)
-                    <a href="{{ stored_public_url($module->pdf_path) }}" target="_blank" class="font-semibold text-violet-700">Current file</a>
+                    <a href="{{ \App\Support\StoredPublicPath::url($module->pdf_path) }}" target="_blank" class="font-semibold text-violet-700">Current file</a>
                     <label class="ml-2 inline-flex items-center gap-1"><input type="checkbox" name="remove_pdf" value="1" class="rounded border-violet-200 text-violet-600"> remove</label>
                 @else
                     No file
@@ -35,7 +35,7 @@
             </div>
             <div class="js-module-pptx text-xs text-slate-600">
                 @if ($module->pptx_path)
-                    <a href="{{ stored_public_url($module->pptx_path) }}" target="_blank" class="font-semibold text-violet-700">Current PPTX</a>
+                    <a href="{{ \App\Support\StoredPublicPath::url($module->pptx_path) }}" target="_blank" class="font-semibold text-violet-700">Current PPTX</a>
                     <label class="ml-2 inline-flex items-center gap-1"><input type="checkbox" name="remove_pptx" value="1" class="rounded border-violet-200 text-violet-600"> remove</label>
                 @else
                     No PPTX

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LibraryBrand;
 use App\Support\StoredPublicPath;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -106,7 +107,7 @@ class LibraryBook extends Model
             return null;
         }
 
-        return stored_public_url($this->file_path);
+        return StoredPublicPath::url($this->file_path);
     }
 
     /**
@@ -232,8 +233,8 @@ class LibraryBook extends Model
     public static function renumberForInstitute(int $instituteId, ?string $libraryBrand = null): void
     {
         $brands = $libraryBrand !== null
-            ? [\App\Support\LibraryBrand::normalize($libraryBrand)]
-            : \App\Support\LibraryBrand::all();
+            ? [LibraryBrand::normalize($libraryBrand)]
+            : LibraryBrand::all();
 
         foreach ($brands as $brand) {
             static::renumberForInstituteBrand($instituteId, $brand);
@@ -242,7 +243,7 @@ class LibraryBook extends Model
 
     public static function renumberForInstituteBrand(int $instituteId, string $libraryBrand): void
     {
-        $brand = \App\Support\LibraryBrand::normalize($libraryBrand);
+        $brand = LibraryBrand::normalize($libraryBrand);
 
         $allIds = static::query()
             ->where('institute_id', $instituteId)

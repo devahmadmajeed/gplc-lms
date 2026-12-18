@@ -31,6 +31,26 @@ class EnquiryFlowTest extends TestCase
         $response->assertSee('No enquiries yet', false);
     }
 
+    public function test_index_shows_enquiry_notes(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $user = User::query()->firstOrFail();
+
+        Enquiry::query()->create([
+            'institute_id' => Institute::query()->firstOrFail()->id,
+            'child_name' => 'Notes Applicant',
+            'father_name' => 'Notes Father',
+            'notes' => 'Called the parent yesterday',
+            'status' => Enquiry::STATUS_NEW,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('enquiries.index'));
+
+        $response->assertOk();
+        $response->assertSee('Notes', false);
+        $response->assertSee('Called the parent yesterday', false);
+    }
+
     public function test_create_form_loads_interview_sheet_fields(): void
     {
         $this->seed(DatabaseSeeder::class);

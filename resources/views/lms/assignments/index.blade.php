@@ -42,7 +42,7 @@
                                     <x-lms.icon-action-stacked compact icon="check-circle" label="Check" variant="success" :href="staff_route('assignments.roster', $a)" />
                                     <x-lms.icon-action-stacked compact icon="cog" label="Edit" variant="warning" :href="staff_route('assignments.edit', $a)" />
                                     @if ($a->pdf_path)
-                                        <x-lms.icon-action-stacked compact icon="document-text" label="File" variant="info" :href="stored_public_url($a->pdf_path)" target="_blank" rel="noopener" />
+                                        <x-lms.icon-action-stacked compact icon="document-text" label="File" variant="info" :href="\App\Support\StoredPublicPath::url($a->pdf_path)" target="_blank" rel="noopener" />
                                     @else
                                         <x-lms.icon-action-stacked compact icon="document-text" label="File" variant="info" disabled />
                                     @endif

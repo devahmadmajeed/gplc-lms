@@ -63,12 +63,12 @@ final class LibraryBrand
     {
         $path = self::logoPath($institute, $brand);
         if ($path !== null) {
-            return stored_public_url($path);
+            return StoredPublicPath::url($path);
         }
 
         // Fall back to institute header logo so tabs never look empty.
         if ($institute !== null && filled($institute->brand_header_logo_path)) {
-            return stored_public_url($institute->brand_header_logo_path);
+            return StoredPublicPath::url($institute->brand_header_logo_path);
         }
 
         return InstituteBranding::headerLogoAssetUrl();

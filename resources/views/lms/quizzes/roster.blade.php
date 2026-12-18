@@ -56,7 +56,7 @@
                             <td class="lms-col-roll py-2.5 font-mono text-xs">{{ $student->rollNoForBatch((int) $quiz->batch_id) ?? '—' }}</td>
                             <td class="lms-roster-col-name py-2.5 font-medium">{{ $student->full_name }}</td>
                             <td class="lms-roster-col-file py-2.5">
-                                @include('lms.partials.open-submission-link', ['url' => $sub?->file_path ? stored_public_url($sub->file_path) : null])
+                                @include('lms.partials.open-submission-link', ['url' => $sub?->file_path ? \App\Support\StoredPublicPath::url($sub->file_path) : null])
                             </td>
                             <td class="lms-roster-col-mark py-2.5">
                                 @include('lms.assignments.partials.roster-marking-input', [

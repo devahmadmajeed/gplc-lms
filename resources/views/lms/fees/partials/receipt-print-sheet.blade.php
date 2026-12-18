@@ -1,189 +1,161 @@
-@php
-    $receiptLogoLeftUrl = \App\Support\InstituteBranding::receiptLogoLeftAssetUrl();
-    $receiptLogoRightUrl = \App\Support\InstituteBranding::receiptLogoRightAssetUrl();
-    $receiptInstitute = \App\Support\InstituteBranding::institute();
-    $receiptInstituteName = filled($receiptInstitute?->brand_display_name)
-        ? trim((string) $receiptInstitute->brand_display_name)
-        : trim(preg_replace('/\s+/', ' ', preg_replace('/\bLMS\b/iu', '', (string) config('app.name')) ?? ''));
-    $receiptStampUrl = \App\Support\InstituteBranding::receiptStampAssetUrl();
-    $challanWatermarkLogoUrl = \App\Support\InstituteBranding::challanSheetLogoUrl();
-    $roll = \App\Support\StudentRoll::displayOrNull(
-        $payment->student?->currentEnrollment?->roll_no ?? $payment->enrollment?->roll_no
-    );
-    $methodLabel = \App\Support\FeePaymentMethod::label($payment->method);
-    $paidOnLabel = '—';
-    if ($payment->paid_on !== null) {
-        $paidOn = \App\Support\LmsDate::toCarbon($payment->paid_on);
-        if ($paidOn !== null) {
-            $paidOnLabel = $paidOn->displayDate();
-        }
-    }
-@endphp
-
-    <div class="receipt-screen-wrap">
+<div class="receipt-screen-wrap">
     <div class="receipt-screen-scale">
-    <div class="receipt-page">
-        <div class="receipt-sheet">
-            <div class="receipt-body">
+        <div class="receipt-page">
+            <div class="receipt-sheet">
                 <header class="receipt-header">
-                    <div class="receipt-logos">
-                        <div class="logo-left">
-                            @if ($receiptLogoLeftUrl)
-                                <img src="{{ $receiptLogoLeftUrl }}" alt="">
-                            @endif
+                    <div class="receipt-brand">
+                        <img class="receipt-brand__crest" src="{{ $receipt['logoLeftUrl'] }}" alt="">
+                        <div class="receipt-brand__text">
+                            <p class="receipt-brand__name">
+                                <span class="receipt-brand__lead">{{ $receipt['collegeNameLead'] }}</span>
+                                <span class="receipt-brand__rest">{{ $receipt['collegeNameRest'] }}</span>
+                            </p>
+                            <p class="receipt-brand__subtitle">{{ $receipt['collegeSubtitle'] }}</p>
                         </div>
-                        <div class="receipt-institute-center">
-                            @if ($receiptInstituteName !== '')
-                                <p class="receipt-institute-name">{{ $receiptInstituteName }}</p>
-                            @endif
-                        </div>
-                        <div class="logo-right">
-                            @if ($receiptLogoRightUrl)
-                                <img src="{{ $receiptLogoRightUrl }}" alt="">
-                            @endif
-                        </div>
+                        <img class="receipt-brand__partner" src="{{ $receipt['logoRightUrl'] }}" alt="">
                     </div>
-
-                    <div class="receipt-title-wrap">
-                        <div class="receipt-title-rule receipt-title-rule--left" aria-hidden="true"></div>
-                        <div class="receipt-title">
-                            <h1>Fee Receipt</h1>
-                        </div>
-                        <div class="receipt-title-rule receipt-title-rule--right" aria-hidden="true"></div>
-                    </div>
-
-                    <div class="receipt-subhead">
-                        <p class="receipt-subhead__part">
-                            <span class="lbl">Date:</span>
-                            <span class="val">{{ $paidOnLabel }}</span>
-                        </p>
-                        <p class="receipt-subhead__part">
-                            <span class="lbl">Receipt No:</span>
-                            <span class="val">{{ $payment->receipt_no }}</span>
-                        </p>
-                    </div>
+                    <div class="receipt-rule" aria-hidden="true"></div>
+                    <h1 class="receipt-title">Fee Receipt</h1>
                 </header>
 
-                <div class="meta-panel">
-                    <div class="meta-grid">
-                        <div class="meta-item">
-                            <span class="lbl">Student</span>
-                            <span class="val">{{ $payment->student?->full_name ?? '—' }}</span>
+                <dl class="receipt-meta">
+                    <div class="receipt-meta__row">
+                        <div class="receipt-meta__item">
+                            <dt>Received from</dt>
+                            <dd>{{ $receipt['studentName'] }}</dd>
                         </div>
-                        <div class="meta-item meta-item--offset">
-                            <span class="lbl">Roll no</span>
-                            <span class="val">{{ $roll ?? '—' }}</span>
-                        </div>
-                        <div class="meta-item class-line">
-                            <span class="lbl">Class</span>
-                            <span class="val">{{ $payment->enrollment?->batch?->displayLabel() ?? '—' }}</span>
-                        </div>
-                        <div class="meta-item meta-item--offset">
-                            <span class="lbl">Method</span>
-                            <span class="val">{{ $methodLabel }}</span>
+                        <div class="receipt-meta__item receipt-meta__item--right">
+                            <dt>Receipt No.</dt>
+                            <dd>{{ $receipt['receiptNo'] }}</dd>
                         </div>
                     </div>
-                </div>
-
-            </div>
-
-            <div class="receipt-watermark-zone">
-                <div class="payment-section">
-                    <div class="payment-watermark" aria-hidden="true">
-                        <img src="{{ $challanWatermarkLogoUrl }}" alt="">
+                    <div class="receipt-meta__row">
+                        <div class="receipt-meta__item">
+                            <dt>Student ID</dt>
+                            <dd>{{ $receipt['studentId'] }}</dd>
+                        </div>
+                        <div class="receipt-meta__item receipt-meta__item--right">
+                            <dt>Date</dt>
+                            <dd>{{ $receipt['paidOn'] }}</dd>
+                        </div>
                     </div>
-                    <p class="section-heading">Payment details</p>
-                    <div class="table-watermark-wrap">
-                        <table class="lines">
+                    <div class="receipt-meta__row">
+                        <div class="receipt-meta__item receipt-meta__item--wide">
+                            <dt>Programme</dt>
+                            <dd>{{ $receipt['programme'] }}</dd>
+                        </div>
+                    </div>
+                </dl>
+
+                @if ($receipt['collegeLines'] !== [] || $receipt['universityLines'] === [])
+                    <section class="receipt-fees">
+                        <h2>College Fees</h2>
+                        <table>
                             <thead>
                                 <tr>
                                     <th>Description</th>
-                                    <th class="amount">Amount</th>
+                                    <th>Amount Due (PKR)</th>
+                                    <th>Amount Paid (PKR)</th>
+                                    <th>Outstanding (PKR)</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse ($payment->allocations as $alloc)
-                                    @php
-                                        $charge = $alloc->charge;
-                                        $desc = $charge
-                                            ? \App\Support\FeeChargeLabel::receiptLineLabel($charge)
-                                            : 'Charge #'.$alloc->charge_id;
-                                    @endphp
+                                @forelse ($receipt['collegeLines'] as $line)
                                     <tr>
-                                        <td>{{ $desc }}</td>
-                                        <td class="amount">{{ \App\Support\MoneyAmount::formatMoneyDisplay($alloc->amount) }}</td>
+                                        <td>{{ $line['description'] }}</td>
+                                        <td>{{ $line['due'] }}</td>
+                                        <td>{{ $line['paid'] }}</td>
+                                        <td @class(['is-outstanding' => $line['outstandingAmount'] > 0])>{{ $line['outstanding'] }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="2" style="color: var(--muted); font-style: italic;">No line items.</td>
+                                        <td colspan="4">No line items.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
+                            @if ($receipt['collegeLines'] !== [])
+                                <tfoot>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td>{{ $receipt['collegeTotals']['due'] }}</td>
+                                        <td>{{ $receipt['collegeTotals']['paid'] }}</td>
+                                        <td @class(['is-outstanding' => $receipt['collegeTotals']['outstanding'] !== '0'])>{{ $receipt['collegeTotals']['outstanding'] }}</td>
+                                    </tr>
+                                </tfoot>
+                            @endif
+                        </table>
+                    </section>
+                @endif
+
+                @if ($receipt['universityLines'] !== [])
+                    <section class="receipt-fees">
+                        <h2>{{ $receipt['universityHeading'] }}</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Amount Due ({{ $receipt['universityCurrency'] }})</th>
+                                    <th>Amount Paid ({{ $receipt['universityCurrency'] }})</th>
+                                    <th>Outstanding ({{ $receipt['universityCurrency'] }})</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($receipt['universityLines'] as $line)
+                                    <tr>
+                                        <td>{{ $line['description'] }}</td>
+                                        <td>{{ $line['due'] }}</td>
+                                        <td>{{ $line['paid'] }}</td>
+                                        <td @class(['is-outstanding' => $line['outstandingAmount'] > 0])>{{ $line['outstanding'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
                             <tfoot>
-                                <tr class="total-row">
-                                    <td class="label">Total received</td>
-                                    <td class="amount">{{ \App\Support\MoneyAmount::formatMoneyDisplay($payment->amount) }}</td>
+                                <tr>
+                                    <td>Total</td>
+                                    <td>{{ $receipt['universityTotals']['due'] }}</td>
+                                    <td>{{ $receipt['universityTotals']['paid'] }}</td>
+                                    <td @class(['is-outstanding' => $receipt['universityTotals']['outstanding'] !== '0'])>{{ $receipt['universityTotals']['outstanding'] }}</td>
                                 </tr>
                             </tfoot>
                         </table>
-                    </div>
-                </div>
-
-                <div class="summary-strip">
-                    <span class="summary-strip__label">Remaining Balance:</span>
-                    <span class="summary-strip__amount">Rs.{{ \App\Support\MoneyAmount::formatMoneyDisplay($receiptPendingTotal ?? 0) }}/-</span>
-                </div>
-
-                @if ($payment->voided_at)
-                    <div class="void">
-                        VOID — {{ $payment->voided_at->displayDate() }}
-                        @if ($payment->void_reason)
-                            — {{ $payment->void_reason }}
-                        @endif
-                    </div>
+                    </section>
                 @endif
 
-                @if ($payment->notes)
-                    <div class="notes"><strong>Notes:</strong> {{ $payment->notes }}</div>
+                @if ($receipt['outstandingNote'])
+                    <p class="receipt-outstanding-note">{{ $receipt['outstandingNote'] }}</p>
                 @endif
 
-            </div>
+                <p class="receipt-payment-line">
+                    <span>Payment method:</span>
+                    <strong>{{ $receipt['paymentMethod'] }}</strong>
+                    @if ($receipt['reference'])
+                        <span class="receipt-payment-line__ref">Reference:</span>
+                        <strong>{{ $receipt['reference'] }}</strong>
+                    @endif
+                </p>
 
-            <div class="receipt-signature-band">
-                <div class="receipt-signatures">
-                    <div class="receipt-footer-main">
-                        <div class="footer-block">
-                            <p class="caption">Generated by</p>
-                            <p class="name">{{ $receiptIssuerName ?? '—' }}</p>
+                <p class="receipt-thanks">Thank you for your payment. Please keep this receipt for your records.</p>
+
+                @if ($receipt['voidLabel'])
+                    <p class="receipt-void">{{ $receipt['voidLabel'] }}</p>
+                @endif
+
+                <p class="receipt-office">Accounts Office</p>
+
+                <footer class="receipt-footer">
+                    <div class="receipt-rule" aria-hidden="true"></div>
+                    <div class="receipt-footer__row">
+                        <div>
+                            <p class="receipt-footer__name">{{ $receipt['footerName'] }} <span>|</span> {{ $receipt['footerTagline'] }}</p>
+                            <p class="receipt-footer__address">{{ $receipt['footerAddress'] }}</p>
                         </div>
-                        <div class="footer-block right">
-                            @if ($receiptStampUrl)
-                                <div class="stamp">
-                                    <img src="{{ $receiptStampUrl }}" alt="">
-                                </div>
-                            @endif
-                            <div class="sign-line">Authorized signature</div>
+                        <div class="receipt-footer__contact">
+                            <p class="receipt-footer__phone">{{ $receipt['footerPhone'] }}</p>
+                            <p class="receipt-footer__email">{{ $receipt['footerEmail'] }}</p>
                         </div>
                     </div>
-                </div>
+                </footer>
             </div>
-
-            <footer class="receipt-footer">
-                <div class="receipt-disclaimer">
-                    <svg class="receipt-disclaimer__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                    </svg>
-                    <p class="receipt-disclaimer__text">
-                        <strong>Disclaimer:</strong> Dues once paid are neither Refundable nor Adjustable in any case.
-                    </p>
-                </div>
-                <div class="receipt-contact">
-                    @include('lms.partials.print-contact-footer')
-                </div>
-            </footer>
         </div>
     </div>
-    </div>
-    </div>
+</div>

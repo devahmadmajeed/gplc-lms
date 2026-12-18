@@ -34,7 +34,7 @@
             </div>
             <div class="text-xs text-ink-muted">
                 @if ($assignment->pdf_path)
-                    <a href="{{ stored_public_url($assignment->pdf_path) }}" target="_blank" class="font-semibold text-accent">Current file</a>
+                    <a href="{{ \App\Support\StoredPublicPath::url($assignment->pdf_path) }}" target="_blank" class="font-semibold text-accent">Current file</a>
                     <label class="ml-3 inline-flex items-center gap-1"><input type="checkbox" name="remove_pdf" value="1"> remove</label>
                 @endif
                 <input type="file" name="pdf" accept="{{ config('lms.document_upload.accept') }}" class="lms-file-input mt-2 w-full rounded-xl border-2 border-indigo-300 bg-indigo-50 px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
+use App\Models\Batch;
 use App\Models\CourseOutline;
 use App\Models\Quiz;
 use App\Models\QuizSubmission;
@@ -11,6 +12,7 @@ use App\Models\SessionalMarksheet;
 use App\Models\Student;
 use App\Models\StudentBatchEnrollment;
 use App\Models\Subject;
+use App\Support\StoredPublicPath;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -111,7 +113,7 @@ final class StudentAcademicHistoryService
      *
      * @return array{
      *     enrollment: StudentBatchEnrollment,
-     *     batch: \App\Models\Batch,
+     *     batch: Batch,
      *     subject: Subject,
      *     assignments: list<array<string, mixed>>,
      *     quizzes: list<array<string, mixed>>,
@@ -200,12 +202,12 @@ final class StudentAcademicHistoryService
                 'id' => (int) $assignment->id,
                 'title' => (string) $assignment->title,
                 'due_at' => $assignment->due_at?->toDateTimeString(),
-                'teacher_file_url' => filled($assignment->pdf_path) ? stored_public_url($assignment->pdf_path) : null,
+                'teacher_file_url' => filled($assignment->pdf_path) ? StoredPublicPath::url($assignment->pdf_path) : null,
                 'status' => $assignment->studentStatusFor($sub, $student)['label'] ?? ($sub ? 'Submitted' : 'No submission'),
                 'grade' => $assignment->formatSubmissionGrade($sub),
                 'marks' => $sub?->marks !== null ? (float) $sub->marks : null,
                 'max_marks' => $assignment->max_marks !== null ? (float) $assignment->max_marks : null,
-                'submission_file_url' => ($sub && filled($sub->file_path)) ? stored_public_url($sub->file_path) : null,
+                'submission_file_url' => ($sub && filled($sub->file_path)) ? StoredPublicPath::url($sub->file_path) : null,
                 'submitted_at' => $sub?->submitted_at?->toDateTimeString(),
                 'teacher_note' => $sub?->teacher_note,
             ];
@@ -218,7 +220,7 @@ final class StudentAcademicHistoryService
             if (($quiz->resource_mode ?? null) === Quiz::RESOURCE_LINK && filled($quiz->link_url)) {
                 $teacherUrl = (string) $quiz->link_url;
             } elseif (filled($quiz->pdf_path)) {
-                $teacherUrl = stored_public_url($quiz->pdf_path);
+                $teacherUrl = StoredPublicPath::url($quiz->pdf_path);
             }
             $quizRows[] = [
                 'id' => (int) $quiz->id,
@@ -230,7 +232,7 @@ final class StudentAcademicHistoryService
                 'grade' => $quiz->formatSubmissionGrade($sub),
                 'marks' => $sub?->marks !== null ? (float) $sub->marks : null,
                 'max_marks' => $quiz->max_marks !== null ? (float) $quiz->max_marks : null,
-                'submission_file_url' => ($sub && filled($sub->file_path)) ? stored_public_url($sub->file_path) : null,
+                'submission_file_url' => ($sub && filled($sub->file_path)) ? StoredPublicPath::url($sub->file_path) : null,
                 'submitted_at' => $sub?->submitted_at?->toDateTimeString(),
                 'teacher_note' => $sub?->teacher_note,
             ];
@@ -440,14 +442,14 @@ final class StudentAcademicHistoryService
             if (filled($content->book_pdf_path)) {
                 $materials[] = [
                     'label' => 'Course book / outline PDF',
-                    'url' => stored_public_url($content->book_pdf_path),
+                    'url' => StoredPublicPath::url($content->book_pdf_path),
                     'kind' => 'pdf',
                 ];
             }
             foreach ($content->attachments as $attachment) {
                 $materials[] = [
                     'label' => (string) ($attachment->original_name ?? $attachment->title ?? 'Attachment'),
-                    'url' => filled($attachment->file_path) ? stored_public_url($attachment->file_path) : null,
+                    'url' => filled($attachment->file_path) ? StoredPublicPath::url($attachment->file_path) : null,
                     'kind' => 'file',
                 ];
             }
@@ -487,5 +489,4 @@ final class StudentAcademicHistoryService
             'cells' => (array) ($entry->cells ?? []),
         ];
     }
-
 }

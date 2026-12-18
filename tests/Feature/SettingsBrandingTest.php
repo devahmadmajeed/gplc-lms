@@ -15,6 +15,21 @@ class SettingsBrandingTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_can_view_settings_page_with_saved_header_logo(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        Institute::query()->create([
+            'name' => 'Test College',
+            'code' => 'TC',
+            'brand_header_logo_path' => 'app/public/institute-branding/header.png',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('settings.index'))
+            ->assertOk()
+            ->assertSee('institute-branding/header.png', false);
+    }
+
     public function test_admin_can_update_roll_number_prefix(): void
     {
         $user = User::factory()->create(['role' => 'admin']);

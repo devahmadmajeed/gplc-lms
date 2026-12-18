@@ -21,7 +21,7 @@
                             <div>
                                 <p class="text-sm font-semibold text-ink">{{ $submission->student->full_name ?? 'Student #'.$submission->student_id }}</p>
                             </div>
-                            <a href="{{ stored_public_url($submission->file_path) }}" target="_blank" class="text-xs font-semibold text-accent">Download PDF</a>
+                            <a href="{{ \App\Support\StoredPublicPath::url($submission->file_path) }}" target="_blank" class="text-xs font-semibold text-accent">Download PDF</a>
                         </div>
                         <form method="post" action="{{ staff_route('assignment-submissions.update', $submission) }}" class="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
                             @csrf @method('PUT')

@@ -31,7 +31,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] text-left text-sm">
+            <table class="w-full min-w-[960px] text-left text-sm">
                 <thead>
                     <tr class="border-b border-border text-xs font-semibold uppercase tracking-wider text-ink-muted">
                         <th class="pb-3 pr-4">Child / applicant</th>
@@ -39,6 +39,7 @@
                         <th class="pb-3 pr-4">DOB</th>
                         <th class="pb-3 pr-4">Mobile</th>
                         <th class="pb-3 pr-4">Email</th>
+                        <th class="pb-3 pr-4">Notes</th>
                         <th class="pb-3 pr-4">Status</th>
                         <th class="pb-3 text-right">Actions</th>
                     </tr>
@@ -51,6 +52,7 @@
                             <td class="py-3 pr-4 text-ink-muted">{{ $enquiry->date_of_birth?->displayDate() ?? '—' }}</td>
                             <td class="py-3 pr-4 font-mono text-ink-muted">{{ $enquiry->mobile ?? '—' }}</td>
                             <td class="py-3 pr-4 text-ink-muted">{{ $enquiry->email ?? '—' }}</td>
+                            <td class="max-w-[16rem] py-3 pr-4 whitespace-pre-wrap text-ink-muted">{{ $enquiry->notes ?: '—' }}</td>
                             <td class="py-3 pr-4">
                                 <form method="post" action="{{ route('enquiries.update', $enquiry) }}" class="flex flex-wrap items-center gap-2">
                                     @csrf
@@ -75,7 +77,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-sm text-ink-muted">
+                            <td colspan="8" class="py-12 text-center text-sm text-ink-muted">
                                 No enquiries yet. Use <strong class="text-ink">New enquiry</strong> to add a lead.
                             </td>
                         </tr>

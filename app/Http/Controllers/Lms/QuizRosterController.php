@@ -352,7 +352,7 @@ class QuizRosterController extends Controller
             'author' => $message->user?->name ?? 'User',
             'role' => $message->user?->role ?? '',
             'at' => $message->created_at !== null ? LmsDate::formatDateTime($message->created_at) : null,
-            'attachment_url' => $message->attachment_path ? stored_public_url($message->attachment_path) : null,
+            'attachment_url' => $message->attachment_path ? StoredPublicPath::url($message->attachment_path) : null,
             'attachment_name' => $message->attachment_name,
         ];
     }

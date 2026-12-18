@@ -6,6 +6,9 @@
         }
 
         if (document.body.classList.contains('receipt-print-standalone')) {
+            fitStandaloneReceiptToA4();
+            window.addEventListener('beforeprint', fitStandaloneReceiptToA4);
+            window.addEventListener('load', fitStandaloneReceiptToA4);
             return;
         }
 
@@ -42,5 +45,26 @@
 
         fitReceiptPreview();
         window.addEventListener('resize', fitReceiptPreview);
+
+        function fitStandaloneReceiptToA4() {
+            const page = document.querySelector('.receipt-page');
+            const sheet = document.querySelector('.receipt-sheet');
+            if (!page || !sheet) {
+                return;
+            }
+
+            sheet.style.transform = 'none';
+            sheet.style.width = '210mm';
+
+            const pageHeight = page.clientHeight;
+            const contentHeight = sheet.scrollHeight;
+            if (!pageHeight || contentHeight <= pageHeight + 1) {
+                return;
+            }
+
+            const scale = pageHeight / contentHeight;
+            sheet.style.transform = 'scale(' + scale + ')';
+            sheet.style.width = (210 / scale) + 'mm';
+        }
     })();
 </script>

@@ -60,7 +60,7 @@
                 <div class="rounded-xl border border-border bg-surface-muted/40 p-4">
                     @if (filled($institute->brand_header_logo_path))
                         <div class="mt-3 flex items-center gap-4">
-                            <img src="{{ stored_public_url($institute->brand_header_logo_path) }}" alt="" class="h-12 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
+                            <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_header_logo_path) }}" alt="" class="h-12 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
                             <label class="flex items-center gap-2 text-sm text-ink">
                                 <input type="checkbox" name="remove_header_logo" value="1" class="rounded border-border">
                                 Remove saved header logo
@@ -77,7 +77,7 @@
                     <p class="text-xs font-semibold text-ink">Public landing / sign-in page</p>
                     @if (filled($institute->brand_landing_logo_path))
                         <div class="mt-3 flex flex-wrap items-center gap-4">
-                            <img src="{{ stored_public_url($institute->brand_landing_logo_path) }}" alt="" class="h-14 max-w-full object-contain rounded-lg border border-border bg-white p-1" style="width: {{ (int) ($institute->brand_landing_logo_width_px ?? 180) }}px;">
+                            <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_landing_logo_path) }}" alt="" class="h-14 max-w-full object-contain rounded-lg border border-border bg-white p-1" style="width: {{ (int) ($institute->brand_landing_logo_width_px ?? 180) }}px;">
                             <label class="flex items-center gap-2 text-sm text-ink">
                                 <input type="checkbox" name="remove_landing_logo" value="1" class="rounded border-border">
                                 Remove landing logo
@@ -93,7 +93,7 @@
                     </label>
                     @if (filled($institute->brand_landing_background_path))
                         <div class="mt-4 flex flex-wrap items-center gap-4">
-                            <img src="{{ stored_public_url($institute->brand_landing_background_path) }}" alt="" class="h-20 max-w-full rounded-lg border border-border object-cover">
+                            <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_landing_background_path) }}" alt="" class="h-20 max-w-full rounded-lg border border-border object-cover">
                             <label class="flex items-center gap-2 text-sm text-ink">
                                 <input type="checkbox" name="remove_landing_background" value="1" class="rounded border-border">
                                 Remove background
@@ -125,7 +125,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Left logo</p>
                         @if (filled($institute->brand_attendance_sheet_logo_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_attendance_sheet_logo_path) }}" alt="" class="h-12 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_attendance_sheet_logo_path) }}" alt="" class="h-12 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_attendance_sheet_logo" value="1" class="rounded border-border">
                                     Remove left logo
@@ -141,7 +141,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Right logo</p>
                         @if (filled($institute->brand_attendance_sheet_logo_right_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_attendance_sheet_logo_right_path) }}" alt="" class="h-12 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_attendance_sheet_logo_right_path) }}" alt="" class="h-12 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_attendance_sheet_logo_right" value="1" class="rounded border-border">
                                     Remove right logo
@@ -163,7 +163,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Premier Law College library</p>
                         @if (filled($institute->brand_library_premier_logo_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_library_premier_logo_path) }}" alt="" class="h-14 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_library_premier_logo_path) }}" alt="" class="h-14 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_library_premier_logo" value="1" class="rounded border-border">
                                     Remove logo
@@ -179,7 +179,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Global Premier Law College library</p>
                         @if (filled($institute->brand_library_global_logo_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_library_global_logo_path) }}" alt="" class="h-14 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_library_global_logo_path) }}" alt="" class="h-14 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_library_global_logo" value="1" class="rounded border-border">
                                     Remove logo
@@ -201,7 +201,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Left corner logo</p>
                         @if (filled($institute->brand_receipt_logo_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_receipt_logo_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_receipt_logo_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_receipt_logo" value="1" class="rounded border-border">
                                     Remove left logo
@@ -217,7 +217,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Right corner logo</p>
                         @if (filled($institute->brand_receipt_logo_right_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_receipt_logo_right_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_receipt_logo_right_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_receipt_logo_right" value="1" class="rounded border-border">
                                     Remove right logo
@@ -233,7 +233,7 @@
                         <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Authorized signature stamp (optional)</p>
                         @if (filled($institute->brand_receipt_stamp_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_receipt_stamp_path) }}" alt="" class="h-16 w-auto max-w-[10rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_receipt_stamp_path) }}" alt="" class="h-16 w-auto max-w-[10rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_receipt_stamp" value="1" class="rounded border-border">
                                     Remove receipt stamp
@@ -265,7 +265,7 @@
                                 <span class="mb-1 block text-xs font-medium text-ink-muted">Center icon (optional)</span>
                                 @if (filled($institute->brand_lms_qr_icon_path))
                                     <div class="mb-2 flex flex-wrap items-center gap-4">
-                                        <img src="{{ stored_public_url($institute->brand_lms_qr_icon_path) }}" alt="" class="h-12 w-12 rounded-lg border border-border bg-white object-contain p-1">
+                                        <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_lms_qr_icon_path) }}" alt="" class="h-12 w-12 rounded-lg border border-border bg-white object-contain p-1">
                                         <label class="flex items-center gap-2 text-sm text-ink">
                                             <input type="checkbox" name="remove_lms_qr_icon" value="1" class="rounded border-border">
                                             Remove center icon
@@ -287,7 +287,7 @@
                                 <span class="mb-1 block text-xs font-medium text-ink-muted">Or upload ready-made QR image</span>
                                 @if (filled($institute->brand_lms_qr_path))
                                     <div class="mb-2 flex flex-wrap items-center gap-4">
-                                        <img src="{{ stored_public_url($institute->brand_lms_qr_path) }}" alt="" class="h-24 w-24 rounded-lg border border-border bg-white object-contain p-1">
+                                        <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_lms_qr_path) }}" alt="" class="h-24 w-24 rounded-lg border border-border bg-white object-contain p-1">
                                         <label class="flex items-center gap-2 text-sm text-ink">
                                             <input type="checkbox" name="remove_lms_qr" value="1" class="rounded border-border">
                                             Remove uploaded QR
@@ -313,7 +313,7 @@
                                 <span class="mb-1 block text-xs font-medium text-ink-muted">Center icon (optional)</span>
                                 @if (filled($institute->brand_whatsapp_channel_qr_icon_path))
                                     <div class="mb-2 flex flex-wrap items-center gap-4">
-                                        <img src="{{ stored_public_url($institute->brand_whatsapp_channel_qr_icon_path) }}" alt="" class="h-12 w-12 rounded-lg border border-border bg-white object-contain p-1">
+                                        <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_whatsapp_channel_qr_icon_path) }}" alt="" class="h-12 w-12 rounded-lg border border-border bg-white object-contain p-1">
                                         <label class="flex items-center gap-2 text-sm text-ink">
                                             <input type="checkbox" name="remove_whatsapp_channel_qr_icon" value="1" class="rounded border-border">
                                             Remove center icon
@@ -335,7 +335,7 @@
                                 <span class="mb-1 block text-xs font-medium text-ink-muted">Or upload ready-made QR image</span>
                                 @if (filled($institute->brand_whatsapp_channel_qr_path))
                                     <div class="mb-2 flex flex-wrap items-center gap-4">
-                                        <img src="{{ stored_public_url($institute->brand_whatsapp_channel_qr_path) }}" alt="" class="h-24 w-24 rounded-lg border border-border bg-white object-contain p-1">
+                                        <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_whatsapp_channel_qr_path) }}" alt="" class="h-24 w-24 rounded-lg border border-border bg-white object-contain p-1">
                                         <label class="flex items-center gap-2 text-sm text-ink">
                                             <input type="checkbox" name="remove_whatsapp_channel_qr" value="1" class="rounded border-border">
                                             Remove uploaded QR
@@ -416,7 +416,7 @@
                     <div class="rounded-xl border border-border bg-surface-muted/40 p-4">
                         @if (filled($institute->brand_challan_logo_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_challan_logo_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_challan_logo_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_challan_logo" value="1" class="rounded border-border">
                                     Remove challan logo
@@ -431,7 +431,7 @@
                     <div class="rounded-xl border border-border bg-surface-muted/40 p-4">
                         @if (filled($institute->brand_challan_stamp_path))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ stored_public_url($institute->brand_challan_stamp_path) }}" alt="" class="h-16 w-auto max-w-[10rem] object-contain rounded-lg border border-border bg-white p-1">
+                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_challan_stamp_path) }}" alt="" class="h-16 w-auto max-w-[10rem] object-contain rounded-lg border border-border bg-white p-1">
                                 <label class="flex items-center gap-2 text-sm text-ink">
                                     <input type="checkbox" name="remove_challan_stamp" value="1" class="rounded border-border">
                                     Remove challan stamp
