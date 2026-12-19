@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lms\Concerns\ResolvesDefaultInstitute;
 use App\Support\ApplicationNumber;
 use App\Support\OfferLetterEmailBackground;
+use App\Support\OfferLetterLogo;
 use App\Support\StoredPublicPath;
 use App\Support\YoutubeVideo;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,7 @@ class SettingsBrandingController extends Controller
             'institute' => $institute,
             'nextApplicationNumber' => ApplicationNumber::nextFor($institute),
             'offerLetterEmailBackgroundUrl' => OfferLetterEmailBackground::publicUrl($institute),
+            'offerLetterLogoUrl' => OfferLetterLogo::publicUrl($institute),
         ]);
     }
 
@@ -45,6 +47,7 @@ class SettingsBrandingController extends Controller
             'landing_background_blur_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'landing_background_overlay_opacity_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'offer_letter_email_background' => ['nullable', 'image', 'max:12288'],
+            'offer_letter_logo' => ['nullable', 'image', 'max:4096'],
             'attendance_sheet_logo' => ['nullable', 'image', 'max:4096'],
             'attendance_sheet_logo_right' => ['nullable', 'image', 'max:4096'],
             'library_premier_logo' => ['nullable', 'image', 'max:4096'],
@@ -138,6 +141,20 @@ class SettingsBrandingController extends Controller
                 StoredPublicPath::delete($institute->brand_offer_letter_email_background_path);
             }
             $institute->brand_offer_letter_email_background_path = StoredPublicPath::store($request->file('offer_letter_email_background'), 'institute-branding/offer-letter-email');
+        }
+        if (Schema::hasColumn('institutes', 'brand_offer_letter_logo_path')) {
+            if ($request->boolean('remove_offer_letter_logo')) {
+                if (filled($institute->brand_offer_letter_logo_path)) {
+                    StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
+                }
+                $institute->brand_offer_letter_logo_path = null;
+            }
+            if ($request->hasFile('offer_letter_logo')) {
+                if (filled($institute->brand_offer_letter_logo_path)) {
+                    StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
+                }
+                $institute->brand_offer_letter_logo_path = StoredPublicPath::store($request->file('offer_letter_logo'), OfferLetterLogo::DIRECTORY);
+            }
         }
 
         if ($request->boolean('remove_attendance_sheet_logo')) {

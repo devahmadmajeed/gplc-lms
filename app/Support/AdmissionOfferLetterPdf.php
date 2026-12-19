@@ -20,7 +20,7 @@ final class AdmissionOfferLetterPdf
             'forPdf' => $forPdf || $forDompdf,
             'forDompdf' => $forDompdf,
             'hideToolbar' => $hideToolbar || $forPdf || $forDompdf,
-            'logoSrc' => $this->imageSrc('images/offer-letter/logo.png', $forPdf || $forDompdf),
+            'logoSrc' => OfferLetterLogo::src($forPdf || $forDompdf),
             'signatureSrc' => $this->imageSrc('images/offer-letter/signature.png', $forPdf || $forDompdf),
         ];
     }

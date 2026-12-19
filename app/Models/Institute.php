@@ -23,6 +23,7 @@ class Institute extends Model
         'brand_landing_background_blur_percent',
         'brand_landing_background_overlay_opacity_percent',
         'brand_offer_letter_email_background_path',
+        'brand_offer_letter_logo_path',
         'brand_attendance_sheet_logo_path',
         'brand_attendance_sheet_logo_right_path',
         'brand_receipt_logo_path',

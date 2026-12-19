@@ -132,6 +132,29 @@
                     </div>
                 </div>
 
+                <div class="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/40 p-4">
+                    <p class="text-xs font-semibold text-ink">Offer letter GPLC icon</p>
+                    <p class="mt-1 text-xs text-ink-muted">Shown on the offer letter preview and PDF. Leave empty to use the default GPLC crest.</p>
+                    @if (filled($offerLetterLogoUrl ?? null))
+                        <div class="mt-3 flex flex-wrap items-center gap-4">
+                            <img src="{{ $offerLetterLogoUrl }}" alt="Offer letter GPLC icon" class="h-16 w-auto max-w-[8rem] object-contain rounded-lg border border-border bg-white p-1">
+                            @if (filled($institute->brand_offer_letter_logo_path ?? null))
+                                <label class="flex items-center gap-2 text-sm text-ink">
+                                    <input type="checkbox" name="remove_offer_letter_logo" value="1" class="rounded border-border">
+                                    Remove GPLC icon
+                                </label>
+                            @endif
+                        </div>
+                    @endif
+                    <label class="mt-3 block">
+                        <span class="mb-1 block text-xs font-semibold text-ink-muted">GPLC icon</span>
+                        <input type="file" name="offer_letter_logo" accept="image/*" class="block w-full text-sm text-ink-muted file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                    </label>
+                    @error('offer_letter_logo')
+                        <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="mt-4 rounded-xl border border-rose-200/80 bg-rose-50/40 p-4">
                     <p class="text-xs font-semibold text-ink">Offer letter email background</p>
                     <p class="mt-1 text-xs text-ink-muted">Shown faintly behind the offer letter email. Leave empty to use the landing page background.</p>
