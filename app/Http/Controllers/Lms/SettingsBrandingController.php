@@ -142,19 +142,24 @@ class SettingsBrandingController extends Controller
             }
             $institute->brand_offer_letter_email_background_path = StoredPublicPath::store($request->file('offer_letter_email_background'), 'institute-branding/offer-letter-email');
         }
-        if (Schema::hasColumn('institutes', 'brand_offer_letter_logo_path')) {
-            if ($request->boolean('remove_offer_letter_logo')) {
-                if (filled($institute->brand_offer_letter_logo_path)) {
-                    StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
-                }
-                $institute->brand_offer_letter_logo_path = null;
+        $wantsOfferLetterLogoChange = $request->boolean('remove_offer_letter_logo') || $request->hasFile('offer_letter_logo');
+        if ($wantsOfferLetterLogoChange && ! Schema::hasColumn('institutes', 'brand_offer_letter_logo_path')) {
+            return redirect()
+                ->route('settings.index')
+                ->withInput()
+                ->withErrors(['offer_letter_logo' => 'The offer letter GPLC icon cannot be saved until the database is updated. Run php artisan migrate, then upload the icon again.']);
+        }
+        if ($request->boolean('remove_offer_letter_logo')) {
+            if (filled($institute->brand_offer_letter_logo_path)) {
+                StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
             }
-            if ($request->hasFile('offer_letter_logo')) {
-                if (filled($institute->brand_offer_letter_logo_path)) {
-                    StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
-                }
-                $institute->brand_offer_letter_logo_path = StoredPublicPath::store($request->file('offer_letter_logo'), OfferLetterLogo::DIRECTORY);
+            $institute->brand_offer_letter_logo_path = null;
+        }
+        if ($request->hasFile('offer_letter_logo')) {
+            if (filled($institute->brand_offer_letter_logo_path)) {
+                StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
             }
+            $institute->brand_offer_letter_logo_path = StoredPublicPath::store($request->file('offer_letter_logo'), OfferLetterLogo::DIRECTORY);
         }
 
         if ($request->boolean('remove_attendance_sheet_logo')) {

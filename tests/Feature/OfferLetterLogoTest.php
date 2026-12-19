@@ -8,8 +8,10 @@ use App\Support\AdmissionOfferLetterPdf;
 use App\Support\OfferLetterLogo;
 use App\Support\StoredPublicPath;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -130,6 +132,37 @@ test('offer letter pdf embeds the uploaded GPLC icon', function () {
     expect($embedded)->toStartWith('data:image/')
         ->and($html)->toContain($embedded)
         ->and($html)->not->toContain('images/offer-letter/logo.png');
+});
+
+test('repair migration restores the offer letter logo column when it is missing', function () {
+    Schema::table('institutes', function (Blueprint $table) {
+        $table->dropColumn('brand_offer_letter_logo_path');
+    });
+
+    expect(Schema::hasColumn('institutes', 'brand_offer_letter_logo_path'))->toBeFalse();
+
+    $migration = require database_path('migrations/2026_12_19_202909_ensure_offer_letter_logo_column_on_institutes_table.php');
+    $migration->up();
+
+    expect(Schema::hasColumn('institutes', 'brand_offer_letter_logo_path'))->toBeTrue();
+});
+
+test('saving the offer letter GPLC icon fails clearly when the database column is missing', function () {
+    $admin = User::query()->firstOrFail();
+    $timezone = array_key_first(config('lms.timezones', ['Asia/Karachi' => 'Pakistan']));
+
+    Schema::table('institutes', function (Blueprint $table) {
+        $table->dropColumn('brand_offer_letter_logo_path');
+    });
+
+    $this->actingAs($admin)
+        ->from(route('settings.index'))
+        ->put(route('settings.update'), [
+            'app_timezone' => $timezone,
+            'offer_letter_logo' => UploadedFile::fake()->image('gplc-missing-column.png', 80, 80),
+        ])
+        ->assertRedirect(route('settings.index'))
+        ->assertSessionHasErrors('offer_letter_logo');
 });
 
 test('offer letter keeps the default GPLC crest when no icon is uploaded', function () {
