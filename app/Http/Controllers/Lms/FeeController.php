@@ -2285,8 +2285,10 @@ class FeeController extends Controller
     {
         $this->assertPaymentInDefaultInstitute($payment);
         $payment->load([
-            'student',
-            'enrollment.batch',
+            'student.currentEnrollment',
+            'enrollment.batch.academicLevel',
+            'enrollment.batch.academicYear',
+            'allocations.charge.fund',
             'allocations.charge.batch.academicLevel',
             'allocations.charge.enrollment.batch.academicLevel',
         ]);
@@ -2294,6 +2296,7 @@ class FeeController extends Controller
 
         return view('lms.fees.receipt-show', [
             'payment' => $payment,
+            'receipt' => FeeReceiptPrint::forPayment($payment),
             'receiptIssuerName' => $this->receiptIssuerNameFor($payment),
             'receiptPendingTotal' => $this->studentOpenChargesPendingTotal((int) $institute->id, (int) $payment->student_id),
             'receiptInstituteName' => trim((string) ($institute->brand_display_name ?? config('app.name'))),

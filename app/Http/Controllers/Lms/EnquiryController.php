@@ -4,19 +4,26 @@ namespace App\Http\Controllers\Lms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lms\Concerns\ResolvesDefaultInstitute;
+use App\Http\Requests\EmailAdmissionOfferLetterRequest;
 use App\Http\Requests\GenerateAdmissionOfferLetterRequest;
+use App\Mail\AdmissionOfferLetterMail;
 use App\Models\Enquiry;
 use App\Models\Institute;
 use App\Models\InterviewSession;
 use App\Models\InterviewSessionEntry;
 use App\Models\User;
 use App\Support\AdmissionOfferLetter;
+use App\Support\AdmissionOfferLetterPdf;
 use App\Support\InstituteBranding;
 use App\Support\InterviewSheetMarks;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class EnquiryController extends Controller
 {
@@ -180,18 +187,80 @@ class EnquiryController extends Controller
         ]);
     }
 
-    public function offerLetter(GenerateAdmissionOfferLetterRequest $request, Enquiry $enquiry): View
+    public function offerLetter(GenerateAdmissionOfferLetterRequest $request, Enquiry $enquiry, AdmissionOfferLetterPdf $offerLetterPdf): View|JsonResponse
+    {
+        $letter = $this->offerLetterData($request, $enquiry);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'html' => $offerLetterPdf->html($letter, hideToolbar: true),
+                'email' => $letter['email'],
+                'applicant_name' => $letter['applicantName'],
+                'filename' => $offerLetterPdf->filename($letter),
+            ]);
+        }
+
+        return view('lms.enquiries.offer-letter', $offerLetterPdf->viewData($letter));
+    }
+
+    public function offerLetterDownload(GenerateAdmissionOfferLetterRequest $request, Enquiry $enquiry, AdmissionOfferLetterPdf $offerLetterPdf): Response
+    {
+        $letter = $this->offerLetterData($request, $enquiry);
+
+        return response($offerLetterPdf->bytes($letter), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$offerLetterPdf->filename($letter).'"',
+        ]);
+    }
+
+    public function offerLetterEmail(EmailAdmissionOfferLetterRequest $request, Enquiry $enquiry, AdmissionOfferLetterPdf $offerLetterPdf): JsonResponse|RedirectResponse
+    {
+        $letter = $this->offerLetterData($request, $enquiry);
+        $email = trim((string) $letter['email']);
+
+        try {
+            Mail::to($email)->send(new AdmissionOfferLetterMail(
+                $letter,
+                $offerLetterPdf->bytes($letter),
+                $offerLetterPdf->filename($letter),
+            ));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'The offer letter could not be emailed. Please try again.',
+                ], 500);
+            }
+
+            return back()->withErrors([
+                'email' => 'The offer letter could not be emailed. Please try again.',
+            ]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Offer letter emailed to '.$email.'.',
+                'email' => $email,
+            ]);
+        }
+
+        return back()->with('status', 'Offer letter emailed to '.$email.'.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function offerLetterData(GenerateAdmissionOfferLetterRequest $request, Enquiry $enquiry): array
     {
         $enquiry->loadMissing('institute');
         $user = $request->user();
 
-        return view('lms.enquiries.offer-letter', [
-            'letter' => AdmissionOfferLetter::forEnquiry(
-                $enquiry,
-                $request->validated(),
-                $user instanceof User ? $user : null,
-            ),
-        ]);
+        return AdmissionOfferLetter::forEnquiry(
+            $enquiry,
+            $request->validated(),
+            $user instanceof User ? $user : null,
+        );
     }
 
     public function store(Request $request): RedirectResponse

@@ -64,6 +64,7 @@
                             aria-label="Select all applicants"
                         >
                     </th>
+                    <th class="pb-3 pr-4">App. no.</th>
                     <th class="pb-3 pr-4">Applicant</th>
                     <th class="pb-3 pr-4">Father</th>
                     <th class="pb-3 pr-4">Mobile</th>
@@ -88,6 +89,7 @@
                                 aria-label="Select {{ $enquiry->child_name }}"
                             >
                         </td>
+                        <td class="py-3 pr-4 font-mono font-medium">{{ $enquiry->application_number ?: '—' }}</td>
                         <td class="py-3 pr-4 font-medium">{{ $enquiry->child_name }}</td>
                         <td class="py-3 pr-4 text-ink-muted">{{ $enquiry->father_name ?: '—' }}</td>
                         <td class="py-3 pr-4 font-mono text-ink-muted">{{ $enquiry->mobile ?? '—' }}</td>
@@ -105,7 +107,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="py-12 text-center text-sm text-ink-muted">
+                        <td colspan="8" class="py-12 text-center text-sm text-ink-muted">
                             No applicants ready for interview. Use <strong class="text-ink">New applicant</strong> or mark previous sessions as <strong class="text-ink">Re-interview</strong>.
                         </td>
                     </tr>

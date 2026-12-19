@@ -1,6 +1,11 @@
 @php
     $letter = $letter ?? [];
     $pageCount = 3;
+    $forPdf = (bool) ($forPdf ?? false);
+    $forDompdf = (bool) ($forDompdf ?? false);
+    $hideToolbar = (bool) ($hideToolbar ?? $forPdf);
+    $logoSrc = $logoSrc ?? asset('images/offer-letter/logo.png');
+    $signatureSrc = $signatureSrc ?? asset('images/offer-letter/signature.png');
 @endphp
 <!doctype html>
 <html lang="en">
@@ -11,7 +16,7 @@
     <style>
         @page { size: A4 portrait; margin: 0; }
         * { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; background: #e2e8f0; }
+        html, body { margin: 0; padding: 0; background: {{ $forPdf ? '#fff' : '#e2e8f0' }}; }
         body { font: 10.5pt/1.4 Calibri, Carlito, "Segoe UI", sans-serif; color: #222; }
         .a4 {
             --red: #b3121b;
@@ -19,7 +24,7 @@
             --rule: .5pt solid #c8c8c8;
             width: 210mm;
             min-height: 297mm;
-            margin: 8mm auto;
+            margin: {{ $forPdf ? '0' : '8mm auto' }};
             background: #fff;
             padding: 25pt 20mm 22.5pt;
             display: flex;
@@ -27,40 +32,48 @@
             overflow-wrap: anywhere;
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+            box-shadow: {{ $forPdf ? 'none' : '0 1px 4px rgba(15, 23, 42, 0.12)' }};
         }
         .a4 > * { flex: none; }
         .a4-body { padding-bottom: 8pt; }
         .a4 a { color: #0563c1; text-decoration: underline; }
         .letterhead, .running-header { font-size: 8pt; line-height: 1.22; color: var(--muted); }
-        .letterhead {
-            display: grid;
-            grid-template-columns: 75pt 195pt 1fr;
-            align-items: center;
-            padding-bottom: 6pt;
+        table.letterhead {
+            width: 100%;
+            margin: 0;
             border-bottom: 1.5pt solid var(--red);
         }
+        table.letterhead td {
+            vertical-align: middle;
+            padding: 0 0 6pt;
+            border: 0;
+        }
+        table.letterhead .logo-cell { width: 75pt; }
+        table.letterhead .brand-cell { width: 210pt; }
+        table.letterhead .contact-cell { text-align: right; }
         .letterhead img { width: 61.5pt; height: 61.5pt; }
         .brand { padding-left: 3pt; }
         .brand p { margin: 0; font-style: italic; }
         .brand .brand-name { font-size: 13pt; font-weight: bold; font-style: normal; color: #1f3864; }
         .brand .brand-name span, h2 span, .warning strong { color: var(--red); }
         .brand .group { font-size: 12pt; font-style: normal; font-weight: bold; color: #000; }
-        .contact { align-self: start; text-align: right; }
+        .contact { text-align: right; overflow-wrap: normal; word-wrap: normal; }
         .contact strong { color: #222; }
         .running-header { border-bottom: var(--rule); padding-bottom: 4pt; margin-bottom: 25pt; }
-        .doc-footer {
-            display: flex;
-            justify-content: space-between;
-            gap: 6pt;
+        table.doc-footer {
+            width: 100%;
             margin-top: auto;
-            padding-top: 4pt;
-            border-top: var(--rule);
             color: var(--muted);
             font-size: 7.5pt;
             line-height: 1.22;
         }
-        .page-no { white-space: nowrap; }
+        table.doc-footer td {
+            padding: 4pt 0 0;
+            border: 0;
+            border-top: var(--rule);
+            vertical-align: top;
+        }
+        .page-no { width: 62pt; text-align: right; white-space: nowrap; }
 
         p { margin: 0 0 7pt; }
         .a4-body > p { text-align: justify; }
@@ -104,6 +117,7 @@
         sup { line-height: 0; font-size: 70%; }
         .closing { margin: 8pt 0 10pt; }
         .sign p { margin: 0; }
+        .sign .sincerely { margin-bottom: 10px; }
         .signature { display: block; width: auto; height: 52pt; margin-block: -6pt -8pt; }
 
         .acceptance h1 { font-size: 14pt; text-align: center; margin: 0 0 3pt; }
@@ -125,16 +139,45 @@
             }
             .a4 + .a4 { break-before: page; }
         }
+        @if ($forPdf)
+        .a4 + .a4 { break-before: page; page-break-before: always; }
+        @endif
+        @if ($forDompdf)
+        .a4 {
+            width: 170mm;
+            min-height: 0;
+            margin: 0 20mm;
+            padding: 25pt 0 22.5pt;
+            display: block;
+            overflow-wrap: normal;
+        }
+        table.letterhead { table-layout: auto; }
+        table.letterhead .logo-cell { width: 100px; }
+        table.letterhead .brand-cell { width: 280px; }
+        table.letterhead .contact-cell { width: 260px; }
+        .brand-name, .brand .group { white-space: nowrap; }
+        .contact, .contact a { overflow-wrap: normal; word-wrap: normal; white-space: nowrap; font-size: 7.2pt; }
+        .identity { margin: 10pt 0 18pt; }
+        p { margin-bottom: 5pt; }
+        h2 { margin-top: 9pt; }
+        .fees td { line-height: 1.45; padding-bottom: 3pt; }
+        .running-header { margin-bottom: 14pt; }
+        .acceptance h2 { margin-top: 8pt; }
+        .form td { height: 22pt; padding-top: 3pt; padding-bottom: 3pt; }
+        table.doc-footer { margin-top: 8pt; }
+        @endif
     </style>
 </head>
-<body>
+<body @class(['dompdf' => $forDompdf])>
+    @unless ($hideToolbar)
     <div class="no-print">
         <button type="button" class="primary" onclick="window.print()">Print</button>
         <a href="{{ route('enquiries.index') }}">Back to enquiries</a>
     </div>
+    @endunless
 
     <section class="a4">
-        @include('lms.enquiries.partials.offer-letter-letterhead', ['page' => 1])
+        @include('lms.enquiries.partials.offer-letter-letterhead', ['page' => 1, 'forDompdf' => $forDompdf])
         <div class="a4-body">
             <table class="identity">
                 <tr>
@@ -227,8 +270,8 @@
             <p class="closing">Congratulations once again on your offer. We look forward to welcoming you to {{ $letter['collegeName'] }} in {{ $letter['intake'] }}. If you have any questions, please contact the Admissions Office on <strong>{{ $letter['admissionsPhone'] }}</strong> or at <a href="mailto:{{ $letter['admissionsEmail'] }}">{{ $letter['admissionsEmail'] }}</a></p>
 
             <div class="sign">
-                <p>Yours sincerely,</p>
-                <img class="signature" src="{{ asset('images/offer-letter/signature.png') }}" alt="">
+                <p class="sincerely">Yours sincerely,</p>
+                <img class="signature" src="{{ $signatureSrc }}" alt="">
                 <p><strong>{{ $letter['signatoryName'] }}</strong><br><em>Head of Admissions</em></p>
             </div>
         </div>

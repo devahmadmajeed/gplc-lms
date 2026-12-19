@@ -28,6 +28,7 @@ class EnquiryController extends Controller
 
         return response()->json([
             'id' => $enquiry->id,
+            'application_number' => $enquiry->application_number,
             'message' => 'Enquiry created.',
         ], 201);
     }

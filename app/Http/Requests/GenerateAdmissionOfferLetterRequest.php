@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Enquiry;
 use App\Support\AdmissionOfferLetter;
+use App\Support\ApplicationNumber;
 use App\Support\PakistanCnic;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -12,6 +14,18 @@ class GenerateAdmissionOfferLetterRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $enquiry = $this->route('enquiry');
+        if (! $enquiry instanceof Enquiry) {
+            return;
+        }
+
+        $this->merge([
+            'applicant_id' => ApplicationNumber::ensureAssigned($enquiry),
+        ]);
     }
 
     /**

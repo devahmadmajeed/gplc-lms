@@ -11,7 +11,9 @@
         data-enquiry-id="{{ $enquiry->id }}"
         data-applicant-name="{{ $enquiry->child_name }}"
         data-date-of-birth="{{ $enquiry->date_of_birth?->format('d/m/Y') ?? '' }}"
-        onclick="window.dispatchEvent(new CustomEvent('open-offer-letter', { detail: { id: this.dataset.enquiryId, name: this.dataset.applicantName, dob: this.dataset.dateOfBirth } }))"
+        data-applicant-email="{{ $enquiry->email }}"
+        data-application-number="{{ $enquiry->application_number }}"
+        onclick="window.dispatchEvent(new CustomEvent('open-offer-letter', { detail: { id: this.dataset.enquiryId, name: this.dataset.applicantName, dob: this.dataset.dateOfBirth, email: this.dataset.applicantEmail, applicationNumber: this.dataset.applicationNumber } }))"
     >Offer letter</button>
     <span class="mx-1 text-ink-muted">·</span>
     <a href="{{ route('enquiries.edit', array_merge(['enquiry' => $enquiry], $editQuery)) }}" class="font-semibold text-ink-muted hover:text-ink">Edit</a>

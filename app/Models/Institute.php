@@ -11,6 +11,7 @@ class Institute extends Model
         'name',
         'code',
         'roll_number_prefix',
+        'application_number_start',
         'app_timezone',
         'brand_display_name',
         'brand_header_logo_path',
@@ -21,6 +22,7 @@ class Institute extends Model
         'brand_landing_background_path',
         'brand_landing_background_blur_percent',
         'brand_landing_background_overlay_opacity_percent',
+        'brand_offer_letter_email_background_path',
         'brand_attendance_sheet_logo_path',
         'brand_attendance_sheet_logo_right_path',
         'brand_receipt_logo_path',
@@ -49,12 +51,17 @@ class Institute extends Model
         'tutorial_videos_json',
     ];
 
+    protected $attributes = [
+        'application_number_start' => 1000260011,
+    ];
+
     protected function casts(): array
     {
         return [
             'tutorial_videos_json' => 'array',
             'mid_term_pass_mark' => 'decimal:2',
             'student_challan_fixed_due_on' => 'date',
+            'application_number_start' => 'integer',
         ];
     }
 

@@ -250,6 +250,8 @@ Route::middleware(['portal.enforce', 'auth:admin', 'use.guard:admin', 'role:admi
         Route::post('/', [EnquiryController::class, 'store'])->name('store');
         Route::get('/{enquiry}/edit', [EnquiryController::class, 'edit'])->name('edit');
         Route::post('/{enquiry}/offer-letter', [EnquiryController::class, 'offerLetter'])->whereNumber('enquiry')->name('offer-letter');
+        Route::post('/{enquiry}/offer-letter/download', [EnquiryController::class, 'offerLetterDownload'])->whereNumber('enquiry')->name('offer-letter.download');
+        Route::post('/{enquiry}/offer-letter/email', [EnquiryController::class, 'offerLetterEmail'])->whereNumber('enquiry')->name('offer-letter.email');
         Route::patch('/{enquiry}', [EnquiryController::class, 'update'])->name('update');
         Route::delete('/{enquiry}', [EnquiryController::class, 'destroy'])->name('destroy');
     });

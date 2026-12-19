@@ -1,7 +1,15 @@
 @extends('layouts.app')
 @section('title', 'Receipt '.$payment->receipt_no.' — '.$receiptInstituteName)
 @section('heading', 'Receipt')
+@push('styles')
+    @include('lms.fees.partials.receipt-print-styles')
+@endpush
 @section('content')
+    <div class="receipt-print-embed">
+        @include('lms.fees.partials.receipt-print-sheet')
+    </div>
+
+    <div class="receipt-screen-only">
     @include('lms.partials.flash-alerts')
 
     @php
@@ -24,7 +32,7 @@
     <div class="no-print mb-6 flex flex-wrap items-center gap-3">
         <a href="{{ route('students.fee-record.print', $payment->student) }}" class="text-sm font-semibold text-accent hover:text-accent-hover">← Fee ledger</a>
         <a href="{{ route('fees.receipts.history', ['receipt_no' => $payment->receipt_no]) }}" class="text-sm font-semibold text-ink-muted hover:text-ink">All receipts</a>
-        <a href="{{ route('fees.receipts.print', $payment) }}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-surface-muted">Print receipt</a>
+        <button type="button" onclick="window.print()" class="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-surface-muted">Print receipt</button>
         @if ($payment->voided_at)
             <span class="rounded-lg bg-red-50 px-3 py-1 text-xs font-semibold text-red-800">Voided @date($payment->voided_at)</span>
         @else
@@ -189,4 +197,5 @@
     @if (! $payment->voided_at)
         @include('lms.fees.partials.receipt-add-fine', ['payment' => $payment])
     @endif
+    </div>
 @endsection

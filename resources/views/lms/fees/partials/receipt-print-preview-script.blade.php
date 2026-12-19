@@ -56,6 +56,10 @@
             sheet.style.transform = 'none';
             sheet.style.width = '210mm';
 
+            if (window.matchMedia('print').matches) {
+                return;
+            }
+
             const pageHeight = page.clientHeight;
             const contentHeight = sheet.scrollHeight;
             if (!pageHeight || contentHeight <= pageHeight + 1) {

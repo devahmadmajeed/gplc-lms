@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Lms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lms\Concerns\ResolvesDefaultInstitute;
+use App\Support\ApplicationNumber;
+use App\Support\OfferLetterEmailBackground;
 use App\Support\StoredPublicPath;
 use App\Support\YoutubeVideo;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +20,12 @@ class SettingsBrandingController extends Controller
 
     public function edit(): View
     {
+        $institute = $this->defaultInstitute();
+
         return view('lms.settings.index', [
-            'institute' => $this->defaultInstitute(),
+            'institute' => $institute,
+            'nextApplicationNumber' => ApplicationNumber::nextFor($institute),
+            'offerLetterEmailBackgroundUrl' => OfferLetterEmailBackground::publicUrl($institute),
         ]);
     }
 
@@ -30,6 +36,7 @@ class SettingsBrandingController extends Controller
         $validated = $request->validate([
             'brand_display_name' => ['nullable', 'string', 'max:255'],
             'roll_number_prefix' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9-]*$/'],
+            'application_number_start' => ['nullable', 'integer', 'min:1', 'max:4294967295'],
             'app_timezone' => ['required', 'string', Rule::in(array_keys(config('lms.timezones', [])))],
             'header_logo' => ['nullable', 'image', 'max:4096'],
             'landing_logo' => ['nullable', 'image', 'max:8192'],
@@ -37,6 +44,7 @@ class SettingsBrandingController extends Controller
             'landing_background' => ['nullable', 'image', 'max:12288'],
             'landing_background_blur_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'landing_background_overlay_opacity_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'offer_letter_email_background' => ['nullable', 'image', 'max:12288'],
             'attendance_sheet_logo' => ['nullable', 'image', 'max:4096'],
             'attendance_sheet_logo_right' => ['nullable', 'image', 'max:4096'],
             'library_premier_logo' => ['nullable', 'image', 'max:4096'],
@@ -66,6 +74,9 @@ class SettingsBrandingController extends Controller
         $institute->brand_display_name = $validated['brand_display_name'] ?? null;
         $rollPrefix = trim((string) ($validated['roll_number_prefix'] ?? ''));
         $institute->roll_number_prefix = $rollPrefix !== '' ? strtoupper(rtrim($rollPrefix, '-')) : null;
+        if (array_key_exists('application_number_start', $validated) && $validated['application_number_start'] !== null) {
+            $institute->application_number_start = (int) $validated['application_number_start'];
+        }
         if (Schema::hasColumn('institutes', 'app_timezone')) {
             $institute->app_timezone = $validated['app_timezone'];
         }
@@ -115,6 +126,18 @@ class SettingsBrandingController extends Controller
         }
         if (array_key_exists('landing_background_overlay_opacity_percent', $validated) && $validated['landing_background_overlay_opacity_percent'] !== null) {
             $institute->brand_landing_background_overlay_opacity_percent = (int) $validated['landing_background_overlay_opacity_percent'];
+        }
+        if ($request->boolean('remove_offer_letter_email_background')) {
+            if (filled($institute->brand_offer_letter_email_background_path)) {
+                StoredPublicPath::delete($institute->brand_offer_letter_email_background_path);
+            }
+            $institute->brand_offer_letter_email_background_path = null;
+        }
+        if ($request->hasFile('offer_letter_email_background')) {
+            if (filled($institute->brand_offer_letter_email_background_path)) {
+                StoredPublicPath::delete($institute->brand_offer_letter_email_background_path);
+            }
+            $institute->brand_offer_letter_email_background_path = StoredPublicPath::store($request->file('offer_letter_email_background'), 'institute-branding/offer-letter-email');
         }
 
         if ($request->boolean('remove_attendance_sheet_logo')) {

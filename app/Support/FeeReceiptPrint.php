@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\FeeCharge;
 use App\Models\FeePayment;
 use App\Models\FeePaymentAllocation;
-use Carbon\CarbonInterface;
 
 /**
  * Print data for the Global Premier College fee receipt layout.
@@ -15,36 +14,36 @@ final class FeeReceiptPrint
     /**
      * @return array{
      *     logoLeftUrl: string,
-     *     logoRightUrl: string,
-     *     collegeNameLead: string,
-     *     collegeNameRest: string,
+     *     watermarkUrl: string,
+     *     stampUrl: string,
+     *     paidRibbonUrl: string,
+     *     collegeName: string,
      *     collegeSubtitle: string,
+     *     officeTitle: string,
+     *     officeAddressLine1: string,
+     *     officeAddressLine2: string,
+     *     officePhone: string,
+     *     officeEmail: string,
      *     studentName: string,
      *     studentId: string,
-     *     programme: string,
+     *     descriptionPrimary: string,
+     *     descriptionSecondary: string,
      *     receiptNo: string,
      *     paidOn: string,
-     *     collegeLines: list<array{description: string, due: string, paid: string, outstanding: string, outstandingAmount: float}>,
-     *     universityLines: list<array{description: string, due: string, paid: string, outstanding: string, outstandingAmount: float}>,
-     *     collegeTotals: array{due: string, paid: string, outstanding: string},
-     *     universityTotals: array{due: string, paid: string, outstanding: string},
-     *     universityCurrency: string,
-     *     universityHeading: string,
-     *     outstandingNote: ?string,
-     *     paymentMethod: string,
-     *     reference: ?string,
+     *     amountLabel: string,
+     *     pendingInstallmentsLabel: string,
+     *     paidRibbon: string,
+     *     isVoided: bool,
      *     voidLabel: ?string,
-     *     footerName: string,
-     *     footerTagline: string,
-     *     footerAddress: string,
-     *     footerPhone: string,
-     *     footerEmail: string
+     *     disclaimer: string,
+     *     websiteLabel: string,
+     *     websiteUrl: string
      * }
      */
     public static function forPayment(FeePayment $payment): array
     {
         $payment->loadMissing([
-            'student',
+            'student.currentEnrollment',
             'enrollment.batch.academicLevel',
             'enrollment.batch.academicYear',
             'allocations.charge.fund',
@@ -52,208 +51,113 @@ final class FeeReceiptPrint
             'allocations.charge.enrollment.batch.academicLevel',
         ]);
 
-        $paidByCharge = self::paidByChargeAsOf($payment);
-        $collegeLines = [];
-        $universityLines = [];
-        $universityUsesGbp = false;
-        $outstandingTotal = 0.0;
-        $earliestDue = null;
-
-        foreach ($payment->allocations as $allocation) {
-            $line = self::lineForAllocation($allocation, $paidByCharge);
-            $outstandingTotal += $line['outstandingAmount'];
-
-            $charge = $allocation->charge;
-            if ($charge !== null && $line['outstandingAmount'] > 0 && $charge->due_on !== null) {
-                $dueOn = LmsDate::toCarbon($charge->due_on);
-                if ($dueOn !== null && ($earliestDue === null || $dueOn->lt($earliestDue))) {
-                    $earliestDue = $dueOn;
-                }
-            }
-
-            if ($charge !== null && self::isUniversityCharge($charge)) {
-                $universityLines[] = $line;
-                $universityUsesGbp = $universityUsesGbp || self::chargeUsesGbp($charge);
-            } else {
-                $collegeLines[] = $line;
-            }
-        }
-
         $institute = InstituteBranding::institute();
-        $universityCurrency = $universityUsesGbp ? 'GBP' : 'PKR';
         $uploadedLeft = filled($institute?->brand_receipt_logo_path)
             ? InstituteBranding::receiptLogoLeftAssetUrl()
             : null;
-        $uploadedRight = filled($institute?->brand_receipt_logo_right_path)
-            ? InstituteBranding::receiptLogoRightAssetUrl()
-            : null;
+        $logoLeftUrl = $uploadedLeft ?: asset('images/receipt/gplc-crest.png');
+
+        $programme = $payment->enrollment?->batch?->displayLabel() ?? '—';
+        $feeLabels = [];
+        foreach ($payment->allocations as $allocation) {
+            if ($allocation->charge !== null) {
+                $feeLabels[] = FeeChargeLabel::receiptLineLabel($allocation->charge);
+            }
+        }
+        $feeLabels = array_values(array_unique(array_filter($feeLabels)));
+
+        $descriptionPrimary = implode(' / ', array_values(array_filter([
+            $programme !== '—' ? $programme : null,
+            $feeLabels !== [] ? implode(', ', $feeLabels) : null,
+        ])));
+
+        $methodLabel = FeePaymentMethod::label($payment->method);
+        $reference = filled($payment->notes) ? trim((string) $payment->notes) : null;
+        $descriptionSecondary = implode(' / ', array_values(array_filter([
+            $methodLabel !== '—' ? $methodLabel : null,
+            $reference,
+        ])));
+
+        $isVoided = $payment->voided_at !== null;
+        $websiteLabel = filled($institute?->brand_contact_website)
+            ? (preg_replace('#^https?://#i', '', rtrim(trim((string) $institute->brand_contact_website), '/')) ?? 'global.premiergroup.edu.pk')
+            : 'global.premiergroup.edu.pk';
 
         return [
-            'logoLeftUrl' => $uploadedLeft ?: asset('images/receipt/gplc-crest.png'),
-            'logoRightUrl' => $uploadedRight ?: asset('images/receipt/wolverhampton.png'),
-            'collegeNameLead' => 'GLOBAL',
-            'collegeNameRest' => 'PREMIER COLLEGE',
+            'logoLeftUrl' => $logoLeftUrl,
+            'watermarkUrl' => asset('images/receipt/gplc-crest.png'),
+            'stampUrl' => InstituteBranding::receiptStampAssetUrl() ?: asset('images/receipt/accounts-office-stamp.png'),
+            'paidRibbonUrl' => asset('images/receipt/paid-ribbon.png'),
+            'collegeName' => 'GLOBAL PREMIER COLLEGE',
             'collegeSubtitle' => 'A project of Premier Group of Colleges',
+            'officeTitle' => 'ACCOUNTS OFFICE',
+            'officeAddressLine1' => 'Knowledge Avenue, G Magnolia Park,',
+            'officeAddressLine2' => 'G.T. Road, Gujranwala, Pakistan',
+            'officePhone' => filled($institute?->brand_contact_phone)
+                ? trim((string) $institute->brand_contact_phone)
+                : '+92 300 9244199',
+            'officeEmail' => filled($institute?->brand_contact_email)
+                ? trim((string) $institute->brand_contact_email)
+                : 'admissions@premiergroup.edu.pk',
             'studentName' => trim((string) ($payment->student?->full_name ?? '')) ?: '—',
             'studentId' => StudentRoll::displayOrNull(
                 $payment->student?->currentEnrollment?->roll_no ?? $payment->enrollment?->roll_no
             ) ?? (filled($payment->student?->admission_no) ? (string) $payment->student->admission_no : '—'),
-            'programme' => $payment->enrollment?->batch?->displayLabel() ?? '—',
+            'descriptionPrimary' => $descriptionPrimary !== '' ? $descriptionPrimary : '—',
+            'descriptionSecondary' => $descriptionSecondary !== '' ? $descriptionSecondary : '—',
             'receiptNo' => (string) $payment->receipt_no,
             'paidOn' => self::receiptDate($payment->paid_on),
-            'collegeLines' => $collegeLines,
-            'universityLines' => $universityLines,
-            'collegeTotals' => self::totals($collegeLines),
-            'universityTotals' => self::totals($universityLines),
-            'universityCurrency' => $universityCurrency,
-            'universityHeading' => 'University of Wolverhampton Fee',
-            'outstandingNote' => self::outstandingNote($outstandingTotal, $earliestDue),
-            'paymentMethod' => self::paymentMethodLabel($payment->method),
-            'reference' => filled($payment->notes) ? trim((string) $payment->notes) : null,
-            'voidLabel' => $payment->voided_at !== null
+            'amountLabel' => 'PKR '.MoneyAmount::formatMoneyDisplay($payment->amount),
+            'pendingInstallmentsLabel' => 'PKR '.MoneyAmount::formatMoneyDisplay(self::pendingInstallmentsAmount($payment)),
+            'paidRibbon' => $isVoided ? 'VOID' : 'PAID',
+            'isVoided' => $isVoided,
+            'voidLabel' => $isVoided
                 ? 'VOID — '.$payment->voided_at->displayDate().(filled($payment->void_reason) ? ' — '.$payment->void_reason : '')
                 : null,
-            'footerName' => 'Global Premier College',
-            'footerTagline' => 'International degrees, offered in Pakistan',
-            'footerAddress' => 'Knowledge Avenue, G Magnolia Park, G.T. Road, Gujranwala, Pakistan',
-            'footerPhone' => filled($institute?->brand_contact_phone)
-                ? trim((string) $institute->brand_contact_phone)
-                : '+92 300 9244199',
-            'footerEmail' => filled($institute?->brand_contact_email)
-                ? trim((string) $institute->brand_contact_email)
-                : 'admissions@premiergroup.edu.pk',
+            'disclaimer' => 'Tuition, application, registration and other fees are not refundable or transferable. Please refer to the college refund policy for further information.',
+            'websiteLabel' => $websiteLabel,
+            'websiteUrl' => 'https://'.$websiteLabel,
         ];
     }
 
-    /**
-     * @param  array<int, float>  $paidByCharge
-     * @return array{description: string, due: string, paid: string, outstanding: string, outstandingAmount: float}
-     */
-    private static function lineForAllocation(FeePaymentAllocation $allocation, array $paidByCharge): array
+    private static function pendingInstallmentsAmount(FeePayment $payment): float
     {
-        $charge = $allocation->charge;
-        $due = $charge !== null ? (float) $charge->amount : (float) $allocation->amount;
-        $paid = $charge !== null
-            ? (float) ($paidByCharge[$charge->id] ?? $allocation->amount)
-            : (float) $allocation->amount;
-        $outstanding = max(0, round($due - $paid, 2));
-
-        return [
-            'description' => $charge !== null
-                ? FeeChargeLabel::receiptLineLabel($charge)
-                : 'Charge #'.$allocation->charge_id,
-            'due' => MoneyAmount::formatMoneyDisplay($due),
-            'paid' => MoneyAmount::formatMoneyDisplay($paid),
-            'outstanding' => MoneyAmount::formatMoneyDisplay($outstanding),
-            'outstandingAmount' => $outstanding,
-        ];
-    }
-
-    /**
-     * @return array<int, float>
-     */
-    private static function paidByChargeAsOf(FeePayment $payment): array
-    {
-        $chargeIds = $payment->allocations
-            ->pluck('charge_id')
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-
-        if ($chargeIds === []) {
-            return [];
+        if ($payment->student_id === null) {
+            return 0.0;
         }
 
-        return FeePaymentAllocation::query()
+        $charges = FeeCharge::query()
+            ->where('student_id', $payment->student_id)
+            ->semesterTuition()
+            ->get(['id', 'amount']);
+
+        if ($charges->isEmpty()) {
+            return 0.0;
+        }
+
+        $paidByCharge = FeePaymentAllocation::query()
             ->selectRaw('charge_id, SUM(amount) as paid_total')
-            ->whereIn('charge_id', $chargeIds)
+            ->whereIn('charge_id', $charges->pluck('id')->all())
             ->whereHas('payment', function ($query) use ($payment): void {
                 $query->where('id', '<=', $payment->id)
-                    ->where(function ($inner) use ($payment): void {
-                        $inner->whereNull('voided_at')->orWhere('id', $payment->id);
-                    });
+                    ->whereNull('voided_at');
             })
             ->groupBy('charge_id')
-            ->pluck('paid_total', 'charge_id')
-            ->map(fn ($amount): float => (float) $amount)
-            ->all();
-    }
+            ->pluck('paid_total', 'charge_id');
 
-    /**
-     * @param  list<array{due: string, paid: string, outstanding: string, outstandingAmount: float}>  $lines
-     * @return array{due: string, paid: string, outstanding: string}
-     */
-    private static function totals(array $lines): array
-    {
-        $due = 0.0;
-        $paid = 0.0;
-        $outstanding = 0.0;
-
-        foreach ($lines as $line) {
-            $due += (float) str_replace(',', '', $line['due']);
-            $paid += (float) str_replace(',', '', $line['paid']);
-            $outstanding += $line['outstandingAmount'];
+        $pending = 0.0;
+        foreach ($charges as $charge) {
+            $paid = (float) ($paidByCharge[$charge->id] ?? 0);
+            $pending += max(0, round((float) $charge->amount - $paid, 2));
         }
 
-        return [
-            'due' => MoneyAmount::formatMoneyDisplay($due),
-            'paid' => MoneyAmount::formatMoneyDisplay($paid),
-            'outstanding' => MoneyAmount::formatMoneyDisplay($outstanding),
-        ];
-    }
-
-    private static function isUniversityCharge(FeeCharge $charge): bool
-    {
-        $haystack = strtolower(trim(implode(' ', [
-            (string) $charge->title,
-            (string) ($charge->fund?->name ?? ''),
-            (string) $charge->source,
-        ])));
-
-        foreach (['university', 'wolverhampton', 'uow', 'pu fee', 'pu fees'] as $needle) {
-            if (str_contains($haystack, $needle)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static function chargeUsesGbp(FeeCharge $charge): bool
-    {
-        $meta = is_array($charge->meta) ? $charge->meta : [];
-        $currency = strtoupper(trim((string) ($meta['currency'] ?? '')));
-
-        return $currency === 'GBP';
-    }
-
-    private static function outstandingNote(float $outstandingTotal, ?CarbonInterface $dueOn): ?string
-    {
-        if ($outstandingTotal <= 0) {
-            return null;
-        }
-
-        $note = 'Outstanding balance of PKR '.MoneyAmount::formatMoneyDisplay($outstandingTotal);
-        if ($dueOn !== null) {
-            $note .= ' is due by '.LmsDate::format($dueOn, 'j F Y');
-        }
-        $note .= '.';
-
-        return $note;
+        return $pending;
     }
 
     private static function receiptDate(mixed $paidOn): string
     {
         $carbon = LmsDate::toCarbon($paidOn);
 
-        return $carbon !== null ? LmsDate::format($carbon, 'j F Y') : '—';
-    }
-
-    private static function paymentMethodLabel(?string $method): string
-    {
-        $method = trim((string) $method);
-
-        return $method === '' ? '—' : ucwords($method);
+        return $carbon !== null ? LmsDate::format($carbon, 'd/m/Y') : '—';
     }
 }

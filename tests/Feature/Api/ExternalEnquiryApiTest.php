@@ -36,6 +36,7 @@ test('valid payload creates enquiry', function () {
     $enquiry = Enquiry::query()->findOrFail($enquiryId);
 
     expect($enquiry->child_name)->toBe('Ali Khan')
+        ->and($enquiry->application_number)->toBe('1000260011')
         ->and($enquiry->father_name)->toBe('Ahmed Khan')
         ->and($enquiry->date_of_birth?->toDateString())->toBe('2005-03-15')
         ->and($enquiry->email)->toBe('ali@example.com')

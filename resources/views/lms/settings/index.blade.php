@@ -43,6 +43,22 @@
                 </label>
 
                 <label class="mb-4 block">
+                    <span class="mb-1.5 block text-xs font-semibold text-ink-muted">Application number starts from</span>
+                    <input
+                        type="number"
+                        name="application_number_start"
+                        value="{{ old('application_number_start', $institute->application_number_start ?? 1000260011) }}"
+                        min="1"
+                        max="4294967295"
+                        class="w-full max-w-xs rounded-xl border border-border px-3 py-2.5 font-mono text-sm shadow-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+                    />
+                    <p class="mt-1 text-xs text-ink-muted">New applicants get the next unused number with no dashes. The next number to issue is {{ $nextApplicationNumber }}.</p>
+                    @error('application_number_start')
+                        <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </label>
+
+                <label class="mb-4 block">
                     <span class="mb-1.5 block text-xs font-semibold text-ink-muted">System time standard</span>
                     <select
                         name="app_timezone"
@@ -114,6 +130,31 @@
                             <input type="number" name="landing_background_overlay_opacity_percent" min="0" max="100" value="{{ old('landing_background_overlay_opacity_percent', $institute->brand_landing_background_overlay_opacity_percent ?? 50) }}" class="w-full rounded-xl border border-border px-3 py-2 text-sm">
                         </label>
                     </div>
+                </div>
+
+                <div class="mt-4 rounded-xl border border-rose-200/80 bg-rose-50/40 p-4">
+                    <p class="text-xs font-semibold text-ink">Offer letter email background</p>
+                    <p class="mt-1 text-xs text-ink-muted">Shown faintly behind the offer letter email. Leave empty to use the landing page background.</p>
+                    @if (filled($institute->brand_offer_letter_email_background_path) || filled($offerLetterEmailBackgroundUrl ?? null))
+                        <div class="mt-3 flex flex-wrap items-center gap-4">
+                            @if (filled($offerLetterEmailBackgroundUrl ?? null))
+                                <img src="{{ $offerLetterEmailBackgroundUrl }}" alt="" class="h-20 max-w-full rounded-lg border border-border object-cover">
+                            @endif
+                            @if (filled($institute->brand_offer_letter_email_background_path))
+                                <label class="flex items-center gap-2 text-sm text-ink">
+                                    <input type="checkbox" name="remove_offer_letter_email_background" value="1" class="rounded border-border">
+                                    Remove email background
+                                </label>
+                            @endif
+                        </div>
+                    @endif
+                    <label class="mt-3 block">
+                        <span class="mb-1 block text-xs font-semibold text-ink-muted">Background image</span>
+                        <input type="file" name="offer_letter_email_background" accept="image/*" class="block w-full text-sm text-ink-muted file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                    </label>
+                    @error('offer_letter_email_background')
+                        <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
             </x-lms.data-shell>

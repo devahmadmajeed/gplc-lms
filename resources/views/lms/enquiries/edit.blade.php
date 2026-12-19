@@ -46,6 +46,8 @@
                 <input type="hidden" name="_interview_session_id" value="{{ $interviewSessionId }}">
             @endif
 
+            <p class="text-sm text-ink-muted">Application number <span class="font-mono font-semibold text-ink">{{ $enquiry->application_number ?: '—' }}</span></p>
+
             @if ($fromInterviews)
                 <div class="grid gap-4 sm:grid-cols-2">
                     <label class="block">

@@ -34,6 +34,7 @@
             <table class="w-full min-w-[960px] text-left text-sm">
                 <thead>
                     <tr class="border-b border-border text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                        <th class="pb-3 pr-4">App. no.</th>
                         <th class="pb-3 pr-4">Child / applicant</th>
                         <th class="pb-3 pr-4">Father</th>
                         <th class="pb-3 pr-4">DOB</th>
@@ -47,6 +48,7 @@
                 <tbody class="text-ink">
                     @forelse ($enquiries as $enquiry)
                         <tr class="border-b border-border/80 last:border-0">
+                            <td class="py-3 pr-4 font-mono font-medium">{{ $enquiry->application_number ?: '—' }}</td>
                             <td class="py-3 pr-4 font-medium">{{ $enquiry->child_name }}</td>
                             <td class="py-3 pr-4 text-ink-muted">{{ $enquiry->father_name ?: '—' }}</td>
                             <td class="py-3 pr-4 text-ink-muted">{{ $enquiry->date_of_birth?->displayDate() ?? '—' }}</td>
@@ -77,7 +79,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-sm text-ink-muted">
+                            <td colspan="9" class="py-12 text-center text-sm text-ink-muted">
                                 No enquiries yet. Use <strong class="text-ink">New enquiry</strong> to add a lead.
                             </td>
                         </tr>

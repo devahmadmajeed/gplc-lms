@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ApplicationNumber;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,6 +27,7 @@ class Enquiry extends Model
 
     protected $fillable = [
         'institute_id',
+        'application_number',
         'child_name',
         'father_name',
         'date_of_birth',
@@ -49,6 +51,17 @@ class Enquiry extends Model
         return [
             'date_of_birth' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Enquiry $enquiry): void {
+            if (filled($enquiry->application_number) || ! $enquiry->institute_id) {
+                return;
+            }
+
+            $enquiry->application_number = ApplicationNumber::allocate((int) $enquiry->institute_id);
+        });
     }
 
     public function institute(): BelongsTo
