@@ -155,6 +155,29 @@
                     @enderror
                 </div>
 
+                <div class="mt-4 rounded-xl border border-sky-200/80 bg-sky-50/40 p-4">
+                    <p class="text-xs font-semibold text-ink">Offer letter signature</p>
+                    <p class="mt-1 text-xs text-ink-muted">Shown on the offer letter preview and PDF. Leave empty to use the default signature.</p>
+                    @if (filled($offerLetterSignatureUrl ?? null))
+                        <div class="mt-3 flex flex-wrap items-center gap-4">
+                            <img src="{{ $offerLetterSignatureUrl }}" alt="Offer letter signature" class="h-16 w-auto max-w-[12rem] object-contain rounded-lg border border-border bg-white p-1">
+                            @if (filled($institute->brand_offer_letter_signature_path ?? null))
+                                <label class="flex items-center gap-2 text-sm text-ink">
+                                    <input type="checkbox" name="remove_offer_letter_signature" value="1" class="rounded border-border">
+                                    Remove signature
+                                </label>
+                            @endif
+                        </div>
+                    @endif
+                    <label class="mt-3 block">
+                        <span class="mb-1 block text-xs font-semibold text-ink-muted">Signature image</span>
+                        <input type="file" name="offer_letter_signature" accept="image/*" class="block w-full text-sm text-ink-muted file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">
+                    </label>
+                    @error('offer_letter_signature')
+                        <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="mt-4 rounded-xl border border-rose-200/80 bg-rose-50/40 p-4">
                     <p class="text-xs font-semibold text-ink">Offer letter email background</p>
                     <p class="mt-1 text-xs text-ink-muted">Shown faintly behind the offer letter email. Leave empty to use the landing page background.</p>
@@ -259,17 +282,20 @@
             </x-lms.data-shell>
 
             <x-lms.data-shell title="Fee receipt logos &amp; stamp">
-                <p class="mb-4 text-sm text-ink-muted">Upload left and right logos for the printed fee receipt header. An optional stamp image may appear above the authorized signature line.</p>
+                <p class="mb-4 text-sm text-ink-muted">Upload the logo shown on the printed fee receipt. Leave empty to use the default GPLC crest. An optional stamp image may appear on the receipt.</p>
                 <div class="space-y-4">
                     <div class="rounded-xl border border-border bg-surface-muted/40 p-4">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Left corner logo</p>
-                        @if (filled($institute->brand_receipt_logo_path))
+                        <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Receipt logo</p>
+                        <p class="mt-1 text-xs text-ink-muted">Shown on the fee receipt preview and print. Leave empty to use the default GPLC crest.</p>
+                        @if (filled($receiptLogoUrl ?? null))
                             <div class="mt-3 flex flex-wrap items-center gap-4">
-                                <img src="{{ \App\Support\StoredPublicPath::url($institute->brand_receipt_logo_path) }}" alt="" class="h-16 w-auto max-w-[14rem] object-contain rounded-lg border border-border bg-white p-1">
-                                <label class="flex items-center gap-2 text-sm text-ink">
-                                    <input type="checkbox" name="remove_receipt_logo" value="1" class="rounded border-border">
-                                    Remove left logo
-                                </label>
+                                <img src="{{ $receiptLogoUrl }}" alt="Fee receipt logo" class="h-16 w-auto max-w-[8rem] object-contain rounded-lg border border-border bg-white p-1">
+                                @if (filled($institute->brand_receipt_logo_path))
+                                    <label class="flex items-center gap-2 text-sm text-ink">
+                                        <input type="checkbox" name="remove_receipt_logo" value="1" class="rounded border-border">
+                                        Remove receipt logo
+                                    </label>
+                                @endif
                             </div>
                         @endif
                         <input type="file" name="receipt_logo" accept="image/*" class="mt-3 block w-full text-sm text-ink-muted file:mr-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white">

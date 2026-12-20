@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Lms;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lms\Concerns\ResolvesDefaultInstitute;
 use App\Support\ApplicationNumber;
+use App\Support\InstituteBranding;
 use App\Support\OfferLetterEmailBackground;
 use App\Support\OfferLetterLogo;
+use App\Support\OfferLetterSignature;
 use App\Support\StoredPublicPath;
 use App\Support\YoutubeVideo;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +30,8 @@ class SettingsBrandingController extends Controller
             'nextApplicationNumber' => ApplicationNumber::nextFor($institute),
             'offerLetterEmailBackgroundUrl' => OfferLetterEmailBackground::publicUrl($institute),
             'offerLetterLogoUrl' => OfferLetterLogo::publicUrl($institute),
+            'offerLetterSignatureUrl' => OfferLetterSignature::publicUrl($institute),
+            'receiptLogoUrl' => InstituteBranding::collegeReceiptPrintLogoAssetUrl(),
         ]);
     }
 
@@ -48,6 +52,7 @@ class SettingsBrandingController extends Controller
             'landing_background_overlay_opacity_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'offer_letter_email_background' => ['nullable', 'image', 'max:12288'],
             'offer_letter_logo' => ['nullable', 'image', 'max:4096'],
+            'offer_letter_signature' => ['nullable', 'image', 'max:4096'],
             'attendance_sheet_logo' => ['nullable', 'image', 'max:4096'],
             'attendance_sheet_logo_right' => ['nullable', 'image', 'max:4096'],
             'library_premier_logo' => ['nullable', 'image', 'max:4096'],
@@ -160,6 +165,25 @@ class SettingsBrandingController extends Controller
                 StoredPublicPath::delete($institute->brand_offer_letter_logo_path);
             }
             $institute->brand_offer_letter_logo_path = StoredPublicPath::store($request->file('offer_letter_logo'), OfferLetterLogo::DIRECTORY);
+        }
+        $wantsOfferLetterSignatureChange = $request->boolean('remove_offer_letter_signature') || $request->hasFile('offer_letter_signature');
+        if ($wantsOfferLetterSignatureChange && ! Schema::hasColumn('institutes', 'brand_offer_letter_signature_path')) {
+            return redirect()
+                ->route('settings.index')
+                ->withInput()
+                ->withErrors(['offer_letter_signature' => 'The offer letter signature cannot be saved until the database is updated. Run php artisan migrate, then upload the signature again.']);
+        }
+        if ($request->boolean('remove_offer_letter_signature')) {
+            if (filled($institute->brand_offer_letter_signature_path)) {
+                StoredPublicPath::delete($institute->brand_offer_letter_signature_path);
+            }
+            $institute->brand_offer_letter_signature_path = null;
+        }
+        if ($request->hasFile('offer_letter_signature')) {
+            if (filled($institute->brand_offer_letter_signature_path)) {
+                StoredPublicPath::delete($institute->brand_offer_letter_signature_path);
+            }
+            $institute->brand_offer_letter_signature_path = StoredPublicPath::store($request->file('offer_letter_signature'), OfferLetterSignature::DIRECTORY);
         }
 
         if ($request->boolean('remove_attendance_sheet_logo')) {

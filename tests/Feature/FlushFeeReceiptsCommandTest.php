@@ -59,6 +59,7 @@ class FlushFeeReceiptsCommandTest extends TestCase
             'paid_on' => '2025-10-15',
             'method' => 'bank',
             'notes' => 'Flush test',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $fundCharge->id => '50',
                 (string) $instCharge->id => '100',

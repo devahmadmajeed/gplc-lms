@@ -335,7 +335,7 @@
 
                 {{-- Step 2: Fee installments --}}
                 <div x-show="step === 2" data-wizard-step="2">
-                    <x-lms.data-shell title="Step 2 · Fee installments" :content-overflow="true">
+                    <x-lms.data-shell title="Step 2 · Main fee installments (GBP)" :content-overflow="true">
                         @if ($wizMode === 'edit' && ! empty($currentSemesterHeading))
                             <p class="mb-4 text-sm font-medium text-ink">
                                 Current semester · <span class="text-ink-muted">{{ $currentSemesterHeading }}</span>
@@ -346,7 +346,7 @@
 
                         <div class="grid gap-3 md:grid-cols-3">
                             <label class="block md:col-span-1">
-                                <span class="{{ $labelClass }}">Semester fee</span>
+                                <span class="{{ $labelClass }}">Semester fee (GBP)</span>
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -368,7 +368,7 @@
                                 >
                             </label>
                             <label class="block">
-                                <span class="{{ $labelClass }}">Concession (amount)</span>
+                                <span class="{{ $labelClass }}">Concession (GBP)</span>
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -382,12 +382,12 @@
                         </div>
 
                         <p class="mt-3 text-sm font-medium text-ink">
-                            Fee after concession: <span x-text="payableAmount() > 0 ? payableAmount().toFixed(2) : '—'"></span>
+                            Fee after concession: <span x-text="payableAmount() > 0 ? 'GBP ' + payableAmount().toFixed(2) : '—'"></span>
                         </p>
 
                         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <label class="block">
-                                <span class="{{ $labelClass }}">Semester installment 1</span>
+                                <span class="{{ $labelClass }}">Semester installment 1 (GBP)</span>
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -399,7 +399,7 @@
                                 >
                             </label>
                             <label class="block">
-                                <span class="{{ $labelClass }}">Semester installment 2</span>
+                                <span class="{{ $labelClass }}">Semester installment 2 (GBP)</span>
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -411,7 +411,7 @@
                                 >
                             </label>
                             <label class="block sm:col-span-2 lg:col-span-1">
-                                <span class="{{ $labelClass }}">Semester installment 3</span>
+                                <span class="{{ $labelClass }}">Semester installment 3 (GBP)</span>
                                 <input
                                     type="text"
                                     inputmode="decimal"
@@ -444,7 +444,7 @@
 
                 {{-- Step 3: Semester funds --}}
                 <div x-show="step === 3" data-wizard-step="3">
-                    <x-lms.data-shell title="Step 3 · Semester funds" :content-overflow="true">
+                    <x-lms.data-shell title="Step 3 · Secondary funds (PKR)" :content-overflow="true">
                         @if ($wizMode === 'edit' && ! empty($currentSemesterHeading))
                             <p class="mb-4 text-sm font-medium text-ink">
                                 Current semester · <span class="text-ink-muted">{{ $currentSemesterHeading }}</span>
@@ -465,7 +465,7 @@
                                         </select>
                                     </label>
                                     <label class="block">
-                                        <span class="{{ $labelClass }}">Amount</span>
+                                        <span class="{{ $labelClass }}">Amount (PKR)</span>
                                         <input
                                             type="text"
                                             inputmode="decimal"

@@ -21,7 +21,7 @@ final class AdmissionOfferLetterPdf
             'forDompdf' => $forDompdf,
             'hideToolbar' => $hideToolbar || $forPdf || $forDompdf,
             'logoSrc' => OfferLetterLogo::src($forPdf || $forDompdf),
-            'signatureSrc' => $this->imageSrc('images/offer-letter/signature.png', $forPdf || $forDompdf),
+            'signatureSrc' => OfferLetterSignature::src($forPdf || $forDompdf),
         ];
     }
 
@@ -59,16 +59,6 @@ final class AdmissionOfferLetterPdf
         $reference = Str::slug((string) ($letter['applicantId'] ?? 'offer-letter'));
 
         return 'offer-letter-'.$reference.'.pdf';
-    }
-
-    private function imageSrc(string $relativePublicPath, bool $forPdf): string
-    {
-        if (! $forPdf) {
-            return asset($relativePublicPath);
-        }
-
-        return CollegeLogoForPdf::base64DataUrl(public_path($relativePublicPath))
-            ?: asset($relativePublicPath);
     }
 
     private function renderWithBrowser(string $html): ?string

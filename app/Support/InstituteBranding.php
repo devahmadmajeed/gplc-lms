@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Institute;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Public-facing LMS name and logo URLs for the default institute.
@@ -276,6 +277,17 @@ final class InstituteBranding
         return self::receiptLogoAssetUrl();
     }
 
+    /**
+     * Printed college fee receipt logo and watermark.
+     * Uses the institute settings upload when the file exists, otherwise the default GPLC crest.
+     */
+    public static function collegeReceiptPrintLogoAssetUrl(): string
+    {
+        $storedUrl = self::storedReceiptLogoUrlIfPresent();
+
+        return $storedUrl ?? asset('images/receipt/gplc-crest.png');
+    }
+
     /** Fee receipt — top-right logo (settings upload only; no legacy folder fallback). */
     public static function receiptLogoRightAssetUrl(): ?string
     {
@@ -302,6 +314,31 @@ final class InstituteBranding
         }
 
         return self::legacyReceiptFolderFirstAssetUrl();
+    }
+
+    private static function storedReceiptLogoUrlIfPresent(): ?string
+    {
+        $i = self::institute();
+        if ($i === null || ! filled($i->brand_receipt_logo_path)) {
+            return null;
+        }
+
+        $relative = StoredPublicPath::diskRelative($i->brand_receipt_logo_path);
+        if ($relative === null || $relative === '' || preg_match('#^https?://#i', $relative)) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        if (! $disk->exists($relative)) {
+            return null;
+        }
+
+        $absolute = $disk->path($relative);
+        if (! is_readable($absolute)) {
+            return null;
+        }
+
+        return StoredPublicPath::url($i->brand_receipt_logo_path);
     }
 
     /** Printed / on-screen receipts only — not challan stamp. */

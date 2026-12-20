@@ -459,6 +459,7 @@ class AdmissionFeeChargeService
         $charge->update([
             'title' => $title,
             'amount' => $amountStr,
+            'currency' => 'gbp',
             'meta' => array_merge(is_array($charge->meta) ? $charge->meta : [], $meta),
             'status' => 'open',
         ]);
@@ -479,6 +480,7 @@ class AdmissionFeeChargeService
         $charge->update([
             'title' => $title,
             'amount' => $amountStr,
+            'currency' => 'pkr',
             'meta' => array_merge(is_array($charge->meta) ? $charge->meta : [], [
                 'admission_seed' => true,
                 'line_ref' => $lineRef,

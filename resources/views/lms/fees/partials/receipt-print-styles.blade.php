@@ -219,18 +219,21 @@
             z-index: 1;
             display: grid;
             grid-template-columns: 32mm 1fr;
-            width: 92mm;
+            width: 108mm;
             margin: 0 0 4mm auto;
             border: 1.4pt solid var(--receipt-navy);
         }
 
-        .receipt-amount span,
-        .receipt-amount strong {
+        .receipt-amount > span,
+        .receipt-amount > strong {
             padding: 2mm 3mm;
             font-size: 11pt;
         }
 
-        .receipt-amount span {
+        .receipt-amount > span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             border-right: 1.4pt solid var(--receipt-navy);
             background: var(--receipt-label-bg);
             font-weight: 700;
@@ -238,9 +241,26 @@
             text-align: center;
         }
 
-        .receipt-amount strong {
+        .receipt-amount > strong {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6mm;
             font-weight: 700;
             text-align: center;
+            line-height: 1.2;
+        }
+
+        .receipt-amount__line {
+            display: block;
+        }
+
+        .receipt-amount__rate {
+            display: block;
+            color: var(--receipt-muted);
+            font-size: 8pt;
+            font-weight: 600;
         }
 
         .receipt-details {

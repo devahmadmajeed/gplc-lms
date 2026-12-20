@@ -54,13 +54,14 @@ class FeeReceiptAddFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
         ])->assertRedirect();
 
         $payment = FeePayment::query()->where('student_id', $student->id)->firstOrFail();
-        $this->assertEqualsWithDelta(500.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180000.0, (float) $payment->amount, 0.001);
         $this->assertCount(1, $payment->allocations);
 
         $this->post(route('fees.receipts.add-fine', $payment), [
@@ -71,7 +72,7 @@ class FeeReceiptAddFineTest extends TestCase
             ->assertSessionHas('status');
 
         $payment->refresh()->load('allocations.charge');
-        $this->assertEqualsWithDelta(700.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180200.0, (float) $payment->amount, 0.001);
         $this->assertCount(2, $payment->allocations);
 
         $fineCharge = FeeCharge::query()
@@ -129,6 +130,7 @@ class FeeReceiptAddFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
@@ -141,7 +143,7 @@ class FeeReceiptAddFineTest extends TestCase
         ])->assertRedirect(route('fees.receipts.show', $payment));
 
         $payment->refresh();
-        $this->assertEqualsWithDelta(1000.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180500.0, (float) $payment->amount, 0.001);
 
         $fineCharge = FeeCharge::query()
             ->where('student_id', $student->id)
@@ -188,6 +190,7 @@ class FeeReceiptAddFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
@@ -250,6 +253,7 @@ class FeeReceiptAddFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
@@ -300,6 +304,7 @@ class FeeReceiptAddFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
@@ -317,14 +322,14 @@ class FeeReceiptAddFineTest extends TestCase
             fn ($alloc) => (string) ($alloc->charge?->source ?? '') === 'fine',
         );
         $this->assertNotNull($fineAllocation);
-        $this->assertEqualsWithDelta(700.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180200.0, (float) $payment->amount, 0.001);
 
         $this->post(route('fees.receipts.remove-fine', [$payment, $fineAllocation]))
             ->assertRedirect(route('fees.receipts.show', $payment))
             ->assertSessionHas('status');
 
         $payment->refresh()->load('allocations.charge');
-        $this->assertEqualsWithDelta(500.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180000.0, (float) $payment->amount, 0.001);
         $this->assertCount(1, $payment->allocations);
         $this->assertFalse(
             FeeCharge::query()->where('student_id', $student->id)->where('source', 'fine')->exists(),
@@ -376,6 +381,7 @@ class FeeReceiptAddFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
@@ -388,7 +394,7 @@ class FeeReceiptAddFineTest extends TestCase
             ->assertSessionHasErrors('fine');
 
         $payment->refresh();
-        $this->assertEqualsWithDelta(500.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180000.0, (float) $payment->amount, 0.001);
         $this->assertCount(1, $payment->allocations);
     }
 }

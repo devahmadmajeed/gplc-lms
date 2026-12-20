@@ -60,6 +60,7 @@ class FeeReceiptPerLineTest extends TestCase
             'paid_on' => '2025-10-15',
             'method' => 'bank transfer',
             'notes' => 'Split test',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $fundCharge->id => '200',
                 (string) $instCharge->id => '1000',
@@ -72,7 +73,7 @@ class FeeReceiptPerLineTest extends TestCase
         $this->assertSame(1000.0, (float) $instCharge->paid_amount);
 
         $payment = FeePayment::query()->where('student_id', $student->id)->firstOrFail();
-        $this->assertEqualsWithDelta(1200.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(360200.0, (float) $payment->amount, 0.001);
         $this->assertCount(2, $payment->allocations);
         $this->assertMatchesRegularExpression('/^\d{4,5}$/', $payment->receipt_no);
         $this->assertSame('2025-10-15', $payment->paid_on->toDateString());
@@ -125,6 +126,7 @@ class FeeReceiptPerLineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-15',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => (string) ($outstanding + 1),
             ],

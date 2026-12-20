@@ -37,10 +37,9 @@ class FeeReceiptPrintTest extends TestCase
             'parent_mobile' => null,
             'address' => null,
             'reference_note' => null,
-            'final_fee_preview' => '30000',
+            'final_fee_preview' => '3000',
             'fund_rows' => [
                 ['label' => 'Library fund', 'amount' => '500'],
-                ['label' => 'University of Wolverhampton Fee', 'amount' => '1500'],
             ],
             'prev_education' => [],
             'admission_confirm' => '1',
@@ -51,10 +50,6 @@ class FeeReceiptPrintTest extends TestCase
             ->where('student_id', $student->id)
             ->where('source', 'fund')
             ->where('title', 'like', '%Library%')
-            ->firstOrFail();
-        $university = FeeCharge::query()
-            ->where('student_id', $student->id)
-            ->where('title', 'like', '%Wolverhampton%')
             ->firstOrFail();
         $installment = FeeCharge::query()
             ->where('student_id', $student->id)
@@ -67,9 +62,9 @@ class FeeReceiptPrintTest extends TestCase
             'paid_on' => '2026-12-17',
             'method' => 'bank transfer',
             'notes' => 'TXN 884512',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $library->id => '500',
-                (string) $university->id => '1500',
                 (string) $installment->id => '1000',
             ],
         ])->assertRedirect();
@@ -87,7 +82,9 @@ class FeeReceiptPrintTest extends TestCase
         $response->assertSee((string) $payment->receipt_no, false);
         $response->assertSee('17/12/2026', false);
         $response->assertSee('AMOUNT', false);
-        $response->assertSee('PKR 3,000', false);
+        $response->assertSee('GBP 1,001.39', false);
+        $response->assertSee('PKR 360,500', false);
+        $response->assertSee('1 GBP = 360 PKR', false);
         $response->assertSee('RECEIVED FROM', false);
         $response->assertSee('Receipt Format Student', false);
         $response->assertSee('APPLICATION ID / ROLL NO.', false);
@@ -95,7 +92,9 @@ class FeeReceiptPrintTest extends TestCase
         $response->assertSee('Bank', false);
         $response->assertSee('TXN 884512', false);
         $response->assertSee('Pending Installments', false);
-        $response->assertSee('PKR 29,000', false);
+        $response->assertSee('GBP 2,000', false);
+        $response->assertDontSee('GBP 2,000 / PKR 720,000', false);
+        $response->assertDontSee('GBP 5.56 / PKR 2,000', false);
         $response->assertSee('images/receipt/paid-ribbon.png', false);
         $response->assertSee('Tuition, application, registration and other fees are not refundable or transferable.', false);
         $response->assertSee('global.premiergroup.edu.pk', false);

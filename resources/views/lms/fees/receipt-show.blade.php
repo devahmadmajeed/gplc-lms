@@ -13,7 +13,7 @@
     @include('lms.partials.flash-alerts')
 
     @php
-        $receiptLogoUrl = \App\Support\InstituteBranding::receiptLogoAssetUrl();
+        $receiptLogoUrl = \App\Support\InstituteBranding::collegeReceiptPrintLogoAssetUrl();
         $receiptStampUrl = \App\Support\InstituteBranding::receiptStampAssetUrl();
         $studentPhoto = $payment->student?->picturePublicUrl();
         $roll = \App\Support\StudentRoll::displayOrNull(
@@ -79,7 +79,15 @@
                     </div>
                     <div class="rounded-xl border border-border/80 bg-surface-muted/30 px-4 py-3">
                         <dt class="text-[10px] font-bold uppercase tracking-wide text-ink-muted">Total</dt>
-                        <dd class="mt-1 font-mono text-lg font-bold tabular-nums text-accent">{{ \App\Support\MoneyAmount::formatMoneyDisplay($payment->amount) }}</dd>
+                        <dd class="mt-1 font-mono text-lg font-bold tabular-nums text-accent">
+                            @if ($payment->hasGbpConversion())
+                                <span class="block">{{ \App\Support\GbpFeeCharge::formatGbpExact($payment->gbpEquivalentAmount()) }}</span>
+                            @endif
+                            {{ \App\Support\GbpFeeCharge::formatPkr($payment->amount) }}
+                        </dd>
+                        @if ($payment->hasGbpConversion())
+                            <p class="mt-1 text-xs text-ink-muted">1 GBP = {{ \App\Support\GbpFeeCharge::formatRate($payment->gbp_rate_pkr) }} PKR</p>
+                        @endif
                     </div>
                     <div class="rounded-xl border border-amber-200/80 bg-amber-50/60 px-4 py-3 sm:col-span-2">
                         <dt class="text-[10px] font-bold uppercase tracking-wide text-amber-900/80">Pending dues</dt>
@@ -146,13 +154,14 @@
                                 $tag = $isFine ? 'Fine' : ($isFund ? 'Fund' : ($isInst ? 'Semester installment' : 'Semester fee'));
                                 $tagClass = $isFine ? 'bg-rose-100 text-rose-900' : ($isFund ? 'bg-amber-100 text-amber-900' : ($isInst ? 'bg-sky-100 text-sky-950' : 'bg-slate-100 text-slate-800'));
                                 $displayTitle = \App\Support\FeeChargeLabel::displayTitle(trim((string) ($ch?->title ?? '')));
+                                $allocAmountLabel = \App\Support\GbpFeeCharge::formatChargeAmount($ch, $alloc->amount, \App\Support\GbpFeeCharge::parseRate($payment->gbp_rate_pkr));
                             @endphp
                             <tr class="hover:bg-surface-muted/30">
                                 <td class="px-4 py-3">
                                     <span class="mr-2 inline-flex rounded-md px-2 py-0.5 text-[10px] font-bold {{ $tagClass }}">{{ $tag }}</span>
                                     <span class="font-medium text-ink">{{ $displayTitle !== '' ? $displayTitle : 'Charge #'.$alloc->charge_id }}</span>
                                 </td>
-                                <td class="px-4 py-3 text-right font-mono text-base font-bold tabular-nums text-ink">{{ \App\Support\MoneyAmount::formatMoneyDisplay($alloc->amount) }}</td>
+                                <td class="px-4 py-3 text-right font-mono text-base font-bold tabular-nums text-ink">{{ $allocAmountLabel }}</td>
                                 @if (! $payment->voided_at)
                                     <td class="no-print px-4 py-3 text-right">
                                         @if ($isFine)
@@ -176,7 +185,12 @@
                     <tfoot>
                         <tr class="border-t-2 border-ink bg-ink text-white">
                             <th class="px-4 py-4 text-left text-xs font-bold uppercase tracking-wide">Total received</th>
-                            <th class="px-4 py-4 text-right font-mono text-lg font-extrabold tabular-nums">{{ \App\Support\MoneyAmount::formatMoneyDisplay($payment->amount) }}</th>
+                            <th class="px-4 py-4 text-right font-mono text-lg font-extrabold tabular-nums">
+                                @if ($payment->hasGbpConversion())
+                                    <span class="block text-sm font-bold">{{ \App\Support\GbpFeeCharge::formatGbpExact($payment->gbpEquivalentAmount()) }}</span>
+                                @endif
+                                {{ \App\Support\GbpFeeCharge::formatPkr($payment->amount) }}
+                            </th>
                             @if (! $payment->voided_at)
                                 <th class="no-print"></th>
                             @endif

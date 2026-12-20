@@ -6,6 +6,7 @@ use App\Models\FeeCharge;
 use App\Models\FeeLedgerEntry;
 use App\Models\FeePayment;
 use App\Models\StudentBatchEnrollment;
+use Carbon\CarbonInterface;
 
 class FeeLedgerService
 {
@@ -108,7 +109,7 @@ class FeeLedgerService
         }
     }
 
-    public function syncChargeDueDate(FeeCharge $charge, ?\Carbon\CarbonInterface $dueOn): void
+    public function syncChargeDueDate(FeeCharge $charge, ?CarbonInterface $dueOn): void
     {
         if ($dueOn === null) {
             return;
@@ -193,6 +194,55 @@ class FeeLedgerService
         ]);
     }
 
+    public function postGbpConversion(FeePayment $payment): void
+    {
+        $delta = $this->gbpConversionDelta($payment);
+        if (abs($delta) < 0.009) {
+            return;
+        }
+
+        $occurred = $payment->paid_on !== null
+            ? $payment->paid_on->copy()->startOfDay()
+            : now();
+
+        FeeLedgerEntry::query()->create([
+            'institute_id' => $payment->institute_id,
+            'student_id' => $payment->student_id,
+            'enrollment_id' => $payment->enrollment_id,
+            'occurred_at' => $occurred,
+            'entry_type' => 'gbp_conversion',
+            'description' => 'GBP conversion receipt '.$payment->receipt_no,
+            'debit' => $delta > 0 ? round($delta, 2) : 0,
+            'credit' => $delta < 0 ? round(abs($delta), 2) : 0,
+            'reference_type' => 'fee_payment',
+            'reference_id' => $payment->id,
+            'created_by_user_id' => auth()->id(),
+        ]);
+    }
+
+    public function postGbpConversionVoid(FeePayment $payment): void
+    {
+        $delta = $this->gbpConversionDelta($payment);
+        if (abs($delta) < 0.009) {
+            return;
+        }
+
+        FeeLedgerEntry::query()->create([
+            'institute_id' => $payment->institute_id,
+            'student_id' => $payment->student_id,
+            'enrollment_id' => $payment->enrollment_id,
+            'occurred_at' => now(),
+            'entry_type' => 'gbp_conversion_void',
+            'description' => 'Void GBP conversion receipt '.$payment->receipt_no,
+            'debit' => $delta < 0 ? round(abs($delta), 2) : 0,
+            'credit' => $delta > 0 ? round($delta, 2) : 0,
+            'reference_type' => 'fee_payment',
+            'reference_id' => $payment->id,
+            'meta' => ['reason' => $payment->void_reason],
+            'created_by_user_id' => auth()->id(),
+        ]);
+    }
+
     public function postPaymentVoid(FeePayment $payment): void
     {
         FeeLedgerEntry::query()->create([
@@ -209,6 +259,17 @@ class FeeLedgerService
             'meta' => ['reason' => $payment->void_reason],
             'created_by_user_id' => auth()->id(),
         ]);
+    }
+
+    private function gbpConversionDelta(FeePayment $payment): float
+    {
+        $gbpAmount = (float) ($payment->gbp_amount ?? 0);
+        $gbpPkrAmount = (float) ($payment->gbp_pkr_amount ?? 0);
+        if ($gbpAmount < 0.009 || $gbpPkrAmount < 0.009) {
+            return 0.0;
+        }
+
+        return round($gbpPkrAmount - $gbpAmount, 2);
     }
 
     public function postCarryForward(FeeCharge $charge, StudentBatchEnrollment $fromEnrollment): void

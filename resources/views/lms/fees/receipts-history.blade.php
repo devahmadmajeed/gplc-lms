@@ -56,7 +56,12 @@
                             <td class="px-3 py-2.5">{{ $payment->student->full_name }}</td>
                             <td class="max-w-[14rem] truncate px-3 py-2.5 text-xs text-ink-muted" title="{{ $semLine }}">{{ $semLine }}</td>
                             <td class="px-3 py-2.5 text-ink-muted">@date($payment->paid_on)</td>
-                            <td class="px-3 py-2.5 text-right font-mono font-semibold tabular-nums">{{ \App\Support\MoneyAmount::formatMoneyDisplay($payment->amount) }}</td>
+                            <td class="px-3 py-2.5 text-right font-mono font-semibold tabular-nums">
+                                @if ($payment->hasGbpConversion())
+                                    <span class="block text-xs font-semibold text-ink-muted">{{ \App\Support\GbpFeeCharge::formatGbpExact($payment->gbpEquivalentAmount()) }}</span>
+                                @endif
+                                {{ \App\Support\GbpFeeCharge::formatPkr($payment->amount) }}
+                            </td>
                             <td class="px-3 py-2.5 text-ink-muted">{{ \App\Support\FeePaymentMethod::label($payment->method) }}</td>
                         </tr>
                     @empty

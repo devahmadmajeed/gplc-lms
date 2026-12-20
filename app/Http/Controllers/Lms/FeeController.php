@@ -26,6 +26,7 @@ use App\Services\StudentAdvanceEnrollmentService;
 use App\Services\StudentFeePickerService;
 use App\Support\FeeChargeLabel;
 use App\Support\FeeReceiptPrint;
+use App\Support\GbpFeeCharge;
 use App\Support\LmsDate;
 use App\Support\MoneyAmount;
 use App\Support\PostedSemesterTuitionSummary;
@@ -1809,6 +1810,9 @@ class FeeController extends Controller
             'dueCharges' => collect(),
             'dueChargeSections' => [],
             'outstandingTotal' => 0.0,
+            'outstandingGbpTotal' => 0,
+            'outstandingPkrTotal' => 0,
+            'hasGbpDue' => false,
         ], $receiptDuePayload));
     }
 
@@ -2001,6 +2005,8 @@ class FeeController extends Controller
             $charge->setAttribute('display_title', $this->receiptChargeDisplayTitle($charge));
         });
 
+        $outstandingTotals = GbpFeeCharge::outstandingTotals($dueCharges);
+
         $selectedOption = collect($billingOptions)->firstWhere('batch_id', $billingBatchId);
         $suggestedTuition = $this->advanceSemesterBilling->suggestedTuitionCents($student);
         $advancePanel = [
@@ -2025,7 +2031,10 @@ class FeeController extends Controller
             'dueChargeSections' => $this->buildDueChargeSections($student, $dueCharges),
             'selectedStudentSemester' => $this->receiptSemesterLabel($student),
             'defaultPaidOn' => $defaultPaidOn ?? now()->toDateString(),
-            'outstandingTotal' => round((float) $dueCharges->sum(fn (FeeCharge $c) => max(0, (float) $c->amount - (float) $c->paid_amount)), 2),
+            'outstandingTotal' => $outstandingTotals['pkr'],
+            'outstandingGbpTotal' => $outstandingTotals['gbp'],
+            'outstandingPkrTotal' => $outstandingTotals['pkr'],
+            'hasGbpDue' => GbpFeeCharge::collectionHasGbp($dueCharges),
             'billingSemesterOptions' => $billingOptions,
             'selectedBillingBatchId' => $billingBatchId,
             'advanceBillingPanel' => $advancePanel,
@@ -2485,6 +2494,7 @@ class FeeController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
             'pay' => ['nullable', 'array'],
             'pay.*' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'gbp_rate_pkr' => ['required', 'numeric', 'gt:0', 'max:999999'],
             'fine_reason' => ['nullable', 'string', 'max:255'],
             /** @deprecated Single amount field; used only when no per-line pay[] values are posted. */
             'amount' => ['nullable', 'numeric', 'min:0'],
@@ -2502,6 +2512,18 @@ class FeeController extends Controller
         if ($payLines->isEmpty() && $fineAmount < 1) {
             $legacy = isset($data['amount']) ? (float) $data['amount'] : 0.0;
             if ($legacy >= 0.01) {
+                $hasGbpDue = FeeCharge::query()
+                    ->where('student_id', $student->id)
+                    ->whereIn('status', ['open', 'partial'])
+                    ->with('fund')
+                    ->get()
+                    ->contains(fn (FeeCharge $charge): bool => GbpFeeCharge::matches($charge));
+                if ($hasGbpDue) {
+                    throw ValidationException::withMessages([
+                        'pay' => 'Enter the amount on each fee line and the pounds rate in PKR.',
+                    ]);
+                }
+
                 return $this->receiptsStoreLegacyAutoAllocate($request, $instituteId, $student, $enrollment, $data, $legacy, $fineAmount);
             }
 
@@ -2515,10 +2537,12 @@ class FeeController extends Controller
             ->where('student_id', $student->id)
             ->whereIn('id', $chargeIds)
             ->whereIn('status', ['open', 'partial'])
+            ->with('fund')
             ->get()
             ->keyBy('id');
 
-        $total = 0.0;
+        $gbpPaid = 0;
+        $pkrPaid = 0;
         foreach ($payLines as $chargeId => $wantPay) {
             $charge = $chargesPreview->get($chargeId);
             if ($charge === null) {
@@ -2529,12 +2553,27 @@ class FeeController extends Controller
             $pending = MoneyAmount::wholeRupees((float) $charge->amount - (float) $charge->paid_amount);
             if ($wantPay > $pending) {
                 throw ValidationException::withMessages([
-                    'pay.'.$chargeId => 'Cannot pay more than outstanding ('.MoneyAmount::formatMoneyDisplay($pending).') on this line.',
+                    'pay.'.$chargeId => 'Cannot pay more than outstanding ('.GbpFeeCharge::formatChargeAmount($charge, $pending, GbpFeeCharge::parseRate($data['gbp_rate_pkr'] ?? null)).') on this line.',
                 ]);
             }
-            $total += $wantPay;
+            if (GbpFeeCharge::matches($charge)) {
+                $gbpPaid += $wantPay;
+            } else {
+                $pkrPaid += $wantPay;
+            }
         }
-        $total = MoneyAmount::wholeRupees($total + $fineAmount);
+
+        $gbpRate = GbpFeeCharge::parseRate($data['gbp_rate_pkr'] ?? null);
+        if ($gbpRate === null) {
+            throw ValidationException::withMessages([
+                'gbp_rate_pkr' => 'Enter the pounds rate in PKR so every fee can be shown in GBP and PKR.',
+            ]);
+        }
+
+        $gbpPkrAmount = $gbpPaid > 0 && $gbpRate !== null
+            ? GbpFeeCharge::pkrFromGbp($gbpPaid, $gbpRate)
+            : 0;
+        $total = MoneyAmount::wholeRupees($pkrPaid + $gbpPkrAmount + $fineAmount);
 
         if ($total < 1) {
             throw ValidationException::withMessages([
@@ -2543,7 +2582,7 @@ class FeeController extends Controller
         }
 
         $createdPayment = null;
-        DB::transaction(function () use ($data, $instituteId, $student, $enrollment, $payLines, $fineAmount, $total, &$createdPayment): void {
+        DB::transaction(function () use ($data, $instituteId, $student, $enrollment, $payLines, $fineAmount, $gbpRate, &$createdPayment): void {
             if ($fineAmount >= 0.01) {
                 $fineCharge = $this->createReceiptFineCharge($instituteId, $student, $enrollment, $data, $fineAmount);
                 $payLines->put($fineCharge->id, $fineAmount);
@@ -2554,9 +2593,38 @@ class FeeController extends Controller
                 ->where('student_id', $student->id)
                 ->whereIn('id', $chargeIds)
                 ->whereIn('status', ['open', 'partial'])
+                ->with('fund')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
+
+            $gbpPaid = 0;
+            $pkrPaid = 0;
+            foreach ($payLines as $chargeId => $wantPay) {
+                /** @var FeeCharge|null $charge */
+                $charge = $charges->get($chargeId);
+                if ($charge === null) {
+                    throw ValidationException::withMessages([
+                        'pay.'.$chargeId => 'This fee line is no longer open.',
+                    ]);
+                }
+                if (GbpFeeCharge::matches($charge)) {
+                    $gbpPaid += $wantPay;
+                } else {
+                    $pkrPaid += $wantPay;
+                }
+            }
+
+            if ($gbpRate === null) {
+                throw ValidationException::withMessages([
+                    'gbp_rate_pkr' => 'Enter the pounds rate in PKR so every fee can be shown in GBP and PKR.',
+                ]);
+            }
+
+            $gbpPkrAmount = $gbpPaid > 0 && $gbpRate !== null
+                ? GbpFeeCharge::pkrFromGbp($gbpPaid, $gbpRate)
+                : 0;
+            $total = MoneyAmount::wholeRupees($pkrPaid + $gbpPkrAmount);
 
             $payment = FeePayment::query()->create([
                 'institute_id' => $instituteId,
@@ -2565,6 +2633,9 @@ class FeeController extends Controller
                 'receipt_no' => $this->nextReceiptNo($instituteId),
                 'paid_on' => $data['paid_on'],
                 'amount' => $total,
+                'gbp_amount' => $gbpPaid > 0 ? $gbpPaid : null,
+                'gbp_rate_pkr' => $gbpRate,
+                'gbp_pkr_amount' => $gbpPaid > 0 ? $gbpPkrAmount : null,
                 'method' => $data['method'] ?? 'cash',
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -2596,6 +2667,7 @@ class FeeController extends Controller
             }
 
             $this->ledger->postPayment($payment);
+            $this->ledger->postGbpConversion($payment);
             $createdPayment = $payment;
         });
 
@@ -2630,6 +2702,7 @@ class FeeController extends Controller
                 'receipt_no' => $this->nextReceiptNo($instituteId),
                 'paid_on' => $data['paid_on'],
                 'amount' => $paymentAmount,
+                'gbp_rate_pkr' => GbpFeeCharge::parseRate($data['gbp_rate_pkr'] ?? null),
                 'method' => $data['method'] ?? 'cash',
                 'notes' => $data['notes'] ?? null,
             ]);
@@ -2883,6 +2956,7 @@ class FeeController extends Controller
                 'void_reason' => filled($data['reason'] ?? null) ? $data['reason'] : null,
             ]);
             $this->ledger->postPaymentVoid($payment);
+            $this->ledger->postGbpConversionVoid($payment);
         });
 
         return back()->with('status', 'Receipt voided and allocations rolled back.');

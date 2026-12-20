@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Lms\StudentController;
 use App\Models\FeeCharge;
 use App\Models\FeeLedgerEntry;
 use App\Models\FeePayment;
@@ -54,6 +55,7 @@ class FeeReceiptFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-20',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $instCharge->id => '500',
             ],
@@ -72,7 +74,7 @@ class FeeReceiptFineTest extends TestCase
         $this->assertSame('paid', $fineCharge->status);
 
         $payment = FeePayment::query()->where('student_id', $student->id)->firstOrFail();
-        $this->assertEqualsWithDelta(750.0, (float) $payment->amount, 0.001);
+        $this->assertEqualsWithDelta(180250.0, (float) $payment->amount, 0.001);
         $this->assertCount(2, $payment->allocations);
 
         $this->assertDatabaseHas('fee_ledger_entries', [
@@ -121,6 +123,7 @@ class FeeReceiptFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-11-01',
             'method' => 'bank transfer',
+            'gbp_rate_pkr' => '360',
             'fine_amount' => '100',
         ])->assertRedirect();
 
@@ -174,11 +177,12 @@ class FeeReceiptFineTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-25',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'fine_amount' => '150',
             'fine_reason' => 'Library fine',
         ])->assertRedirect();
 
-        $controller = app(\App\Http\Controllers\Lms\StudentController::class);
+        $controller = app(StudentController::class);
         $reflection = new \ReflectionClass($controller);
         $buildRows = $reflection->getMethod('buildLedgerRows');
         $buildRows->setAccessible(true);

@@ -31,6 +31,8 @@ final class FeeReceiptPrint
      *     receiptNo: string,
      *     paidOn: string,
      *     amountLabel: string,
+     *     gbpAmountLabel: ?string,
+     *     gbpRateLabel: ?string,
      *     pendingInstallmentsLabel: string,
      *     paidRibbon: string,
      *     isVoided: bool,
@@ -52,10 +54,7 @@ final class FeeReceiptPrint
         ]);
 
         $institute = InstituteBranding::institute();
-        $uploadedLeft = filled($institute?->brand_receipt_logo_path)
-            ? InstituteBranding::receiptLogoLeftAssetUrl()
-            : null;
-        $logoLeftUrl = $uploadedLeft ?: asset('images/receipt/gplc-crest.png');
+        $logoLeftUrl = InstituteBranding::collegeReceiptPrintLogoAssetUrl();
 
         $programme = $payment->enrollment?->batch?->displayLabel() ?? '—';
         $feeLabels = [];
@@ -73,8 +72,18 @@ final class FeeReceiptPrint
 
         $methodLabel = FeePaymentMethod::label($payment->method);
         $reference = filled($payment->notes) ? trim((string) $payment->notes) : null;
+        $gbpRateLabel = null;
+        $gbpAmountLabel = null;
+        if ($payment->hasGbpConversion()) {
+            $gbpAmountLabel = GbpFeeCharge::formatGbpExact($payment->gbpEquivalentAmount());
+            $rateLabel = GbpFeeCharge::formatRate($payment->gbp_rate_pkr);
+            $gbpRateLabel = $rateLabel !== '' ? '1 GBP = '.$rateLabel.' PKR' : null;
+        }
+
         $descriptionSecondary = implode(' / ', array_values(array_filter([
             $methodLabel !== '—' ? $methodLabel : null,
+            $gbpAmountLabel,
+            $gbpRateLabel,
             $reference,
         ])));
 
@@ -85,7 +94,7 @@ final class FeeReceiptPrint
 
         return [
             'logoLeftUrl' => $logoLeftUrl,
-            'watermarkUrl' => asset('images/receipt/gplc-crest.png'),
+            'watermarkUrl' => $logoLeftUrl,
             'stampUrl' => InstituteBranding::receiptStampAssetUrl() ?: asset('images/receipt/accounts-office-stamp.png'),
             'paidRibbonUrl' => asset('images/receipt/paid-ribbon.png'),
             'collegeName' => 'GLOBAL PREMIER COLLEGE',
@@ -108,7 +117,9 @@ final class FeeReceiptPrint
             'receiptNo' => (string) $payment->receipt_no,
             'paidOn' => self::receiptDate($payment->paid_on),
             'amountLabel' => 'PKR '.MoneyAmount::formatMoneyDisplay($payment->amount),
-            'pendingInstallmentsLabel' => 'PKR '.MoneyAmount::formatMoneyDisplay(self::pendingInstallmentsAmount($payment)),
+            'gbpAmountLabel' => $gbpAmountLabel,
+            'gbpRateLabel' => $gbpRateLabel,
+            'pendingInstallmentsLabel' => self::pendingInstallmentsLabel($payment),
             'paidRibbon' => $isVoided ? 'VOID' : 'PAID',
             'isVoided' => $isVoided,
             'voidLabel' => $isVoided
@@ -120,19 +131,25 @@ final class FeeReceiptPrint
         ];
     }
 
-    private static function pendingInstallmentsAmount(FeePayment $payment): float
+    /**
+     * @return array{gbp: int, pkr: int}
+     */
+    private static function pendingInstallmentsTotals(FeePayment $payment): array
     {
+        $gbp = 0;
+        $pkr = 0;
+
         if ($payment->student_id === null) {
-            return 0.0;
+            return ['gbp' => 0, 'pkr' => 0];
         }
 
         $charges = FeeCharge::query()
             ->where('student_id', $payment->student_id)
             ->semesterTuition()
-            ->get(['id', 'amount']);
+            ->get(['id', 'amount', 'currency', 'source', 'fee_fund_id', 'title']);
 
         if ($charges->isEmpty()) {
-            return 0.0;
+            return ['gbp' => 0, 'pkr' => 0];
         }
 
         $paidByCharge = FeePaymentAllocation::query()
@@ -145,13 +162,30 @@ final class FeeReceiptPrint
             ->groupBy('charge_id')
             ->pluck('paid_total', 'charge_id');
 
-        $pending = 0.0;
         foreach ($charges as $charge) {
             $paid = (float) ($paidByCharge[$charge->id] ?? 0);
-            $pending += max(0, round((float) $charge->amount - $paid, 2));
+            $outstanding = max(0, MoneyAmount::wholeRupees((float) $charge->amount - $paid));
+            if (GbpFeeCharge::matches($charge)) {
+                $gbp += $outstanding;
+            } else {
+                $pkr += $outstanding;
+            }
         }
 
-        return $pending;
+        return ['gbp' => $gbp, 'pkr' => $pkr];
+    }
+
+    private static function pendingInstallmentsLabel(FeePayment $payment): string
+    {
+        $totals = self::pendingInstallmentsTotals($payment);
+        $rate = GbpFeeCharge::parseRate($payment->gbp_rate_pkr);
+        $gbp = $totals['gbp'];
+
+        if ($totals['pkr'] > 0 && $rate !== null) {
+            $gbp += GbpFeeCharge::gbpFromPkr($totals['pkr'], $rate);
+        }
+
+        return GbpFeeCharge::formatGbpExact($gbp);
     }
 
     private static function receiptDate(mixed $paidOn): string

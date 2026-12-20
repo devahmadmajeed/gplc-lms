@@ -10,6 +10,9 @@
     $prepareAdvanceUrl = $prepareAdvanceUrl ?? '';
     $receiptsPageUrl = $receiptsPageUrl ?? '';
     $currentBatchId = $currentBatchId ?? null;
+    $hasGbpDue = (bool) ($hasGbpDue ?? false);
+    $outstandingGbpTotal = (int) ($outstandingGbpTotal ?? 0);
+    $outstandingPkrTotal = (int) ($outstandingPkrTotal ?? $outstandingTotal ?? 0);
 @endphp
 
 <div
@@ -179,6 +182,11 @@
         class="space-y-6"
         x-data="{
             payTotal: 0,
+            payTotalGbp: 0,
+            gbpPaid: 0,
+            gbpPkr: 0,
+            pkrPaid: 0,
+            hasGbpDue: @js($hasGbpDue),
             fineOpen: @js($showFineRow),
             payAlertOpen: false,
             payAlertTitle: '',
@@ -188,16 +196,110 @@
                 if (Number.isNaN(v)) return '0';
                 return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(v));
             },
+            gbpRateValue() {
+                const el = this.$root.querySelector('.receipt-gbp-rate');
+                if (!el) return 0;
+                const raw = String(el.value ?? '').trim().replace(/,/g, '');
+                if (raw === '') return 0;
+                const v = parseFloat(raw);
+                return Number.isNaN(v) || v <= 0 ? 0 : v;
+            },
+            formatGbpExact(n) {
+                const v = Number(n);
+                if (Number.isNaN(v)) return 'GBP 0';
+                const rounded = Math.round(v * 100) / 100;
+                if (Math.abs(rounded - Math.round(rounded)) < 0.001) {
+                    return 'GBP ' + this.fmt(rounded);
+                }
+                return 'GBP ' + rounded.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            },
+            refreshDualAmounts() {
+                const rate = this.gbpRateValue();
+                this.$root.querySelectorAll('.receipt-dual-amount').forEach((el) => {
+                    const amount = Math.round(parseFloat(el.getAttribute('data-amount') || '0'));
+                    const currency = el.getAttribute('data-currency') || 'pkr';
+                    const gbpEl = el.querySelector('.receipt-dual-gbp');
+                    const pkrEl = el.querySelector('.receipt-dual-pkr');
+                    if (!gbpEl || !pkrEl) return;
+                    if (currency === 'gbp') {
+                        gbpEl.textContent = 'GBP ' + this.fmt(amount);
+                        pkrEl.textContent = rate > 0 ? 'PKR ' + this.fmt(Math.round(amount * rate)) : 'PKR —';
+                    } else {
+                        pkrEl.textContent = 'PKR ' + this.fmt(amount);
+                        gbpEl.textContent = rate > 0 ? this.formatGbpExact(amount / rate) : 'GBP —';
+                    }
+                });
+                this.$root.querySelectorAll('.receipt-pay-input').forEach((el) => {
+                    const converted = el.parentElement?.querySelector('.receipt-pay-converted');
+                    if (!converted) return;
+                    const raw = String(el.value ?? '').trim().replace(/,/g, '');
+                    const amount = raw === '' ? 0 : Math.round(parseFloat(raw));
+                    const currency = el.getAttribute('data-currency') || 'pkr';
+                    const nativeLabel = currency === 'gbp' ? 'GBP' : 'PKR';
+                    if (Number.isNaN(amount) || amount <= 0) {
+                        converted.textContent = nativeLabel;
+                        return;
+                    }
+                    if (rate <= 0) {
+                        converted.textContent = nativeLabel + ' ' + this.fmt(amount);
+                        return;
+                    }
+                    converted.textContent = currency === 'gbp'
+                        ? 'GBP ' + this.fmt(amount) + ' = PKR ' + this.fmt(Math.round(amount * rate))
+                        : 'PKR ' + this.fmt(amount) + ' = ' + this.formatGbpExact(amount / rate);
+                });
+                const outstandingGbp = this.$root.querySelector('.receipt-outstanding-gbp');
+                const outstandingPkr = this.$root.querySelector('.receipt-outstanding-pkr');
+                if (outstandingGbp && outstandingPkr) {
+                    let gbpNative = 0;
+                    let pkrNative = 0;
+                    this.$root.querySelectorAll('.receipt-pay-input').forEach((el) => {
+                        const outstanding = Math.round(parseFloat(el.getAttribute('data-outstanding') || '0'));
+                        if ((el.getAttribute('data-currency') || 'pkr') === 'gbp') {
+                            gbpNative += outstanding;
+                        } else {
+                            pkrNative += outstanding;
+                        }
+                    });
+                    if (rate > 0) {
+                        outstandingGbp.textContent = this.formatGbpExact(gbpNative + (pkrNative / rate));
+                        outstandingPkr.textContent = 'PKR ' + this.fmt(pkrNative + Math.round(gbpNative * rate));
+                    } else {
+                        outstandingGbp.textContent = 'GBP ' + this.fmt(gbpNative);
+                        outstandingPkr.textContent = 'PKR ' + this.fmt(pkrNative);
+                    }
+                }
+            },
             recalcPayTotal() {
-                let s = 0;
-                this.$root.querySelectorAll('.receipt-pay-input, .receipt-fine-input').forEach((el) => {
+                let pkr = 0;
+                let gbp = 0;
+                this.$root.querySelectorAll('.receipt-pay-input').forEach((el) => {
                     if (el.disabled) return;
                     const raw = String(el.value ?? '').trim().replace(/,/g, '');
                     if (raw === '') return;
                     const v = Math.round(parseFloat(raw));
-                    if (!Number.isNaN(v) && v > 0) s += v;
+                    if (Number.isNaN(v) || v <= 0) return;
+                    if ((el.getAttribute('data-currency') || 'pkr') === 'gbp') {
+                        gbp += v;
+                    } else {
+                        pkr += v;
+                    }
                 });
-                this.payTotal = Math.round(s);
+                this.$root.querySelectorAll('.receipt-fine-input').forEach((el) => {
+                    if (el.disabled) return;
+                    const raw = String(el.value ?? '').trim().replace(/,/g, '');
+                    if (raw === '') return;
+                    const v = Math.round(parseFloat(raw));
+                    if (!Number.isNaN(v) && v > 0) pkr += v;
+                });
+                const rate = this.gbpRateValue();
+                const gbpPkr = gbp > 0 && rate > 0 ? Math.round(gbp * rate) : 0;
+                this.gbpPaid = gbp;
+                this.pkrPaid = pkr;
+                this.gbpPkr = gbpPkr;
+                this.payTotal = Math.round(pkr + gbpPkr);
+                this.payTotalGbp = rate > 0 ? (this.payTotal / rate) : 0;
+                this.refreshDualAmounts();
             },
             openFine() {
                 this.fineOpen = true;
@@ -303,6 +405,14 @@
                 }
                 return true;
             },
+            validateGbpRate() {
+                this.recalcPayTotal();
+                if (this.gbpRateValue() > 0) return true;
+                this.showPayAlert('Pounds rate required', 'Enter the pounds rate in PKR so every fee can be shown in GBP and PKR.');
+                const rate = this.$root.querySelector('.receipt-gbp-rate');
+                if (rate) rate.focus();
+                return false;
+            },
             async submitReceipt(event) {
                 event.preventDefault();
                 const form = event.target;
@@ -351,6 +461,7 @@
         @change="recalcPayTotal()"
         @submit="
             if (!validateAllPayInputs()) { $event.preventDefault(); return; }
+            if (!validateGbpRate()) { $event.preventDefault(); return; }
             @if (! $inModal)
                 $event.preventDefault();
                 submitReceipt($event);
@@ -395,11 +506,43 @@
                             'charges' => $section['charges'],
                             'showOutstandingFooter' => $loop->last,
                             'outstandingTotal' => $outstandingTotal ?? 0,
+                            'outstandingGbpTotal' => $outstandingGbpTotal,
+                            'outstandingPkrTotal' => $outstandingPkrTotal,
+                            'gbpRate' => old('gbp_rate_pkr'),
                         ])
                     </section>
                 @endforeach
             </div>
         @endif
+
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 sm:p-5">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <label class="block sm:col-span-2">
+                    <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-muted">Pounds rate in PKR</span>
+                    <input
+                        type="text"
+                        inputmode="decimal"
+                        name="gbp_rate_pkr"
+                        value="{{ old('gbp_rate_pkr') }}"
+                        placeholder="e.g. 360"
+                        autocomplete="off"
+                        class="receipt-gbp-rate lms-no-number-spinner w-full max-w-xs rounded-xl border border-border bg-white px-3 py-2 text-right font-mono text-sm tabular-nums focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                    >
+                        <span class="mt-1 block text-xs text-ink-muted">1 GBP equals this many PKR. Every fee is shown in both GBP and PKR.</span>
+                </label>
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Paying now (GBP)</p>
+                    <p class="mt-1 font-mono text-lg font-bold tabular-nums text-ink"><span x-text="formatGbpExact(payTotalGbp)"></span></p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Paying now (PKR)</p>
+                    <p class="mt-1 font-mono text-lg font-bold tabular-nums text-ink">PKR <span x-text="fmt(payTotal)"></span></p>
+                </div>
+            </div>
+            @error('gbp_rate_pkr')
+                <p class="mt-2 text-sm font-medium text-red-700">{{ $message }}</p>
+            @enderror
+        </div>
 
         <div>
             <button
@@ -469,7 +612,8 @@
         <div class="flex flex-col gap-2 rounded-xl border border-accent/25 bg-accent-soft/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">Payment total</p>
-                <p class="mt-0.5 font-mono text-xl font-bold tabular-nums text-ink" x-text="fmt(payTotal)"></p>
+                <p class="mt-0.5 font-mono text-xl font-bold tabular-nums text-ink"><span x-text="formatGbpExact(payTotalGbp)"></span></p>
+                <p class="mt-0.5 font-mono text-xl font-bold tabular-nums text-ink">PKR <span x-text="fmt(payTotal)"></span></p>
             </div>
         </div>
 

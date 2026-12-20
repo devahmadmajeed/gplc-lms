@@ -7,6 +7,7 @@ use App\Models\FeeFund;
 use App\Models\FeeLedgerEntry;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\FeeLedgerService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\LawTestData;
@@ -145,6 +146,7 @@ class FeeEditFundsTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-15',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $charge->id => '400',
             ],
@@ -318,6 +320,7 @@ class FeeEditFundsTest extends TestCase
             'student_id' => $student->id,
             'paid_on' => '2025-10-15',
             'method' => 'cash',
+            'gbp_rate_pkr' => '360',
             'pay' => [
                 (string) $charge->id => '1000',
             ],
@@ -375,7 +378,7 @@ class FeeEditFundsTest extends TestCase
             'status' => 'open',
             'meta' => ['line_ref' => 'enr:'.$enrollment->id.':fund_id:'.$fund->id],
         ]);
-        app(\App\Services\FeeLedgerService::class)->postCharge($kept);
+        app(FeeLedgerService::class)->postCharge($kept);
 
         $duplicate = FeeCharge::query()->create([
             'institute_id' => (int) $student->institute_id,
@@ -390,7 +393,7 @@ class FeeEditFundsTest extends TestCase
             'paid_amount' => 0,
             'status' => 'open',
         ]);
-        app(\App\Services\FeeLedgerService::class)->postCharge($duplicate);
+        app(FeeLedgerService::class)->postCharge($duplicate);
 
         $this->patch(route('students.fee-charges.update', [$student, $kept]), [
             '_return' => 'edit-funds',

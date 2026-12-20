@@ -38,7 +38,17 @@
 
                 <div class="receipt-amount">
                     <span>AMOUNT</span>
-                    <strong>{{ $receipt['amountLabel'] }}</strong>
+                    <strong>
+                        @if (! empty($receipt['gbpAmountLabel']))
+                            <span class="receipt-amount__line">{{ $receipt['gbpAmountLabel'] }}</span>
+                            <span class="receipt-amount__line">{{ $receipt['amountLabel'] }}</span>
+                            @if (! empty($receipt['gbpRateLabel']))
+                                <span class="receipt-amount__rate">{{ $receipt['gbpRateLabel'] }}</span>
+                            @endif
+                        @else
+                            {{ $receipt['amountLabel'] }}
+                        @endif
+                    </strong>
                 </div>
 
                 <table class="receipt-details">

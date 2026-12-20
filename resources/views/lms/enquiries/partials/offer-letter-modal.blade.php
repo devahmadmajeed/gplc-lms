@@ -279,7 +279,7 @@
         aria-labelledby="offer-letter-preview-title"
     >
         <div class="absolute inset-0 bg-black/45" @click="closePreview()"></div>
-        <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-float">
+        <div class="offer-letter-preview-dialog relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-float" style="max-height: 92vh;">
             <div class="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
                 <div>
                     <h3 id="offer-letter-preview-title" class="text-lg font-semibold text-ink">Offer letter preview</h3>
@@ -301,7 +301,7 @@
             <p x-show="! applicantEmail" class="border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-950">This applicant has no email address, so the letter can be downloaded only.</p>
             <p x-show="statusMessage" class="border-b border-emerald-200 bg-emerald-50 px-5 py-2 text-sm text-emerald-900" x-text="statusMessage"></p>
             <p x-show="statusError" class="border-b border-red-200 bg-red-50 px-5 py-2 text-sm text-red-800" x-text="statusError"></p>
-            <iframe class="h-[70vh] w-full bg-slate-100" title="Offer letter preview" x-bind:srcdoc="previewHtml"></iframe>
+            <iframe class="offer-letter-preview-frame h-[70vh] w-full bg-slate-100" title="Offer letter preview" style="display: block; width: 100%; height: 70vh; min-height: 70vh; border: 0;" x-bind:srcdoc="previewHtml"></iframe>
         </div>
     </div>
 </div>

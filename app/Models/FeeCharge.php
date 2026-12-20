@@ -20,10 +20,22 @@ class FeeCharge extends Model
         'title',
         'due_on',
         'amount',
+        'currency',
         'paid_amount',
         'status',
         'meta',
     ];
+
+    protected $attributes = [
+        'currency' => 'pkr',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (FeeCharge $charge): void {
+            $charge->currency = $charge->isSemesterTuition() ? 'gbp' : 'pkr';
+        });
+    }
 
     protected function casts(): array
     {

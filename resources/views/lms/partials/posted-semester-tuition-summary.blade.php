@@ -16,7 +16,7 @@
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Total fee (list)</dt>
                     <dd class="mt-1 font-mono font-semibold tabular-nums text-ink">
-                        {{ isset($block['gross']) && $block['gross'] !== null ? \App\Support\MoneyAmount::formatMoneyDisplay($block['gross']) : '—' }}
+                        {{ isset($block['gross']) && $block['gross'] !== null ? \App\Support\GbpFeeCharge::formatGbp($block['gross']) : '—' }}
                     </dd>
                 </div>
                 <div>
@@ -38,7 +38,7 @@
                 <div>
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Final semester fee</dt>
                     <dd class="mt-1 font-mono text-base font-bold tabular-nums text-ink">
-                        {{ isset($block['final']) && $block['final'] !== null ? \App\Support\MoneyAmount::formatMoneyDisplay($block['final']) : '—' }}
+                        {{ isset($block['final']) && $block['final'] !== null ? \App\Support\GbpFeeCharge::formatGbp($block['final']) : '—' }}
                     </dd>
                 </div>
             </dl>
@@ -55,7 +55,7 @@
                     @foreach ($installmentRows as $row)
                         <li class="flex flex-wrap items-baseline justify-between gap-3 px-3 py-2.5 text-sm">
                             <span class="font-medium text-ink">{{ $row['title'] ?? '—' }}</span>
-                            <span class="font-mono font-semibold tabular-nums text-ink">@money((float) ($row['amount'] ?? 0))</span>
+                            <span class="font-mono font-semibold tabular-nums text-ink">{{ \App\Support\GbpFeeCharge::formatGbp((float) ($row['amount'] ?? 0)) }}</span>
                         </li>
                     @endforeach
                 </ul>
